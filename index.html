@@ -1,0 +1,1865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pandas & Pipeline Mastery — Data Engineer Interview Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Instrument+Sans:wght@300;400;500;600;700&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #070810;
+  --s1: #0d0e1a;
+  --s2: #121320;
+  --s3: #181928;
+  --border: rgba(255,255,255,0.06);
+  --text: #dde0f5;
+  --muted: #4e5070;
+  --dim: #7878a0;
+
+  --loc-c:    #00e5ff;
+  --iloc-c:   #ff6d00;
+  --dup-c:    #69f0ae;
+  --merge-c:  #ea80fc;
+  --group-c:  #ffab40;
+  --apply-c:  #80cbc4;
+  --dtype-c:  #ef9a9a;
+  --null-c:   #fff176;
+  --pivot-c:  #ce93d8;
+  --perf-c:   #a5d6a7;
+  --chunk-c:  #90caf9;
+  --pipe-c:   #f48fb1;
+
+  --r: 16px;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Instrument Sans', sans-serif;
+  overflow-x: hidden;
+  cursor: default;
+}
+
+/* subtle moving gradient bg */
+body::before {
+  content:'';
+  position:fixed;
+  inset:0;
+  background:
+    radial-gradient(ellipse 800px 400px at 20% 10%, rgba(0,229,255,0.03) 0%, transparent 70%),
+    radial-gradient(ellipse 600px 400px at 80% 90%, rgba(234,128,252,0.03) 0%, transparent 70%),
+    radial-gradient(ellipse 500px 300px at 50% 50%, rgba(105,240,174,0.02) 0%, transparent 70%);
+  pointer-events:none;
+  z-index:0;
+  animation: bgshift 20s ease-in-out infinite alternate;
+}
+@keyframes bgshift {
+  0%  { opacity:.6; }
+  100%{ opacity:1;  }
+}
+
+.wrap { max-width:1040px; margin:0 auto; padding:0 22px 140px; position:relative; z-index:1; }
+
+/* ══ HERO ══ */
+.hero {
+  padding: 72px 0 56px;
+  text-align: center;
+}
+.hero-tag {
+  display: inline-block;
+  font-family: 'Fira Code', monospace;
+  font-size: .68rem;
+  letter-spacing: 3px;
+  color: var(--loc-c);
+  border: 1px solid rgba(0,229,255,0.25);
+  background: rgba(0,229,255,0.06);
+  padding: 5px 18px;
+  border-radius: 100px;
+  margin-bottom: 22px;
+  text-transform: uppercase;
+}
+.hero h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(2.4rem, 6vw, 5rem);
+  font-weight: 800;
+  line-height: 1.08;
+  margin-bottom: 18px;
+}
+.hero h1 span.g1 {
+  background: linear-gradient(120deg, #00e5ff, #69f0ae);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.hero h1 span.g2 {
+  background: linear-gradient(120deg, #ea80fc, #ff6d00);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.hero p {
+  color: var(--dim);
+  font-size: 1rem;
+  font-weight: 400;
+  max-width: 500px;
+  margin: 0 auto 38px;
+  line-height: 1.75;
+}
+
+/* pills */
+.pills { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+.pill {
+  font-family: 'Fira Code', monospace;
+  font-size: .65rem;
+  padding: 4px 14px;
+  border-radius: 100px;
+  border: 1px solid;
+  cursor: pointer;
+  transition: all .2s;
+  text-decoration: none;
+  display: inline-block;
+}
+.pill:hover { transform:translateY(-2px); filter:brightness(1.4); }
+
+/* ══ SECTION HEADER ══ */
+.sec-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 64px 0 22px;
+  opacity:0; transform:translateX(-16px);
+  transition: opacity .5s ease, transform .5s ease;
+}
+.sec-head.vis { opacity:1; transform:translateX(0); }
+.sec-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 4rem;
+  font-weight: 800;
+  line-height: 1;
+  opacity: .1;
+  flex-shrink: 0;
+}
+.sec-info { flex:1; }
+.sec-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.sec-sub {
+  font-family: 'Fira Code', monospace;
+  font-size: .68rem;
+  color: var(--muted);
+  margin-top: 3px;
+  letter-spacing: 1px;
+}
+.sec-line { flex:1; height:1px; background:var(--border); }
+
+/* ══ CARD ══ */
+.card {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+  margin-bottom: 18px;
+  opacity:0; transform:translateY(24px);
+  transition: opacity .55s ease, transform .55s ease, border-color .3s;
+}
+.card.vis { opacity:1; transform:translateY(0); }
+.card:hover { border-color: rgba(255,255,255,0.1); }
+.card-top { height: 3px; }
+.card-in { padding: 26px 28px; }
+
+/* ══ KID STORY ══ */
+.story {
+  display:flex; gap:14px; align-items:flex-start;
+  background: var(--s2);
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 20px;
+  border-left: 3px solid;
+}
+.s-emoji { font-size:1.8rem; flex-shrink:0; line-height:1.2; }
+.s-text  { font-size:.9rem; color:#b8bcd8; line-height:1.78; }
+.s-text strong { color:white; }
+
+/* ══ CODE ══ */
+pre {
+  background: #04040c;
+  border: 1px solid rgba(255,255,255,0.05);
+  border-radius: 12px;
+  padding: 18px 20px;
+  font-family: 'Fira Code', monospace;
+  font-size: .74rem;
+  line-height: 1.95;
+  overflow-x: auto;
+  margin: 12px 0;
+  position: relative;
+}
+.kw  { color: #bb9af7; }
+.fn  { color: #7aa2f7; }
+.st  { color: #9ece6a; }
+.nm  { color: #ff9e64; }
+.cm  { color: #3b3b5c; font-style:italic; }
+.op  { color: #89ddff; }
+.hl  { background:rgba(0,229,255,0.06);  display:inline-block;width:100%;border-radius:3px; }
+.hl2 { background:rgba(105,240,174,0.06);display:inline-block;width:100%;border-radius:3px; }
+.hl3 { background:rgba(255,109,0,0.06);  display:inline-block;width:100%;border-radius:3px; }
+.hle { background:rgba(239,83,80,0.08);  display:inline-block;width:100%;border-radius:3px; }
+
+/* ══ SENIOR BOX ══ */
+.senior {
+  border-radius: 12px;
+  padding: 18px 22px;
+  margin-top: 16px;
+  border: 1px solid;
+}
+.s-lbl {
+  font-family: 'Fira Code', monospace;
+  font-size: .62rem;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-bottom: 10px;
+  display:flex; align-items:center; gap:8px;
+}
+.badge {
+  background: rgba(255,255,255,0.08);
+  color: var(--dim);
+  font-size:.58rem;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+.s-quote { font-size:.87rem; line-height:1.82; color:#a8aac8; font-style:italic; }
+.s-quote strong { color:white; font-style:normal; }
+.s-quote code   { font-family:'Fira Code',monospace; font-size:.78rem; }
+
+/* ══ GRID 2 COL ══ */
+.g2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:14px 0; }
+@media(max-width:640px){ .g2{grid-template-columns:1fr;} .demo-io{grid-template-columns:1fr;} }
+
+/* ══ MINI CARD ══ */
+.mini { background:var(--s2); border:1px solid var(--border); border-radius:12px; padding:16px 18px; }
+.mini h4 { font-family:'Syne',sans-serif; font-size:.85rem; font-weight:700; margin-bottom:8px; }
+.mini p, .mini li { font-size:.82rem; color:var(--dim); line-height:1.65; }
+.mini ul { list-style:none; }
+.mini ul li::before { content:'▸ '; }
+.mini ul li { margin-bottom:3px; }
+
+/* ══ TABLE ══ */
+.tbl { width:100%; border-collapse:collapse; font-size:.8rem; margin:14px 0; }
+.tbl th { padding:10px 14px; background:var(--s2); font-family:'Syne',sans-serif; font-size:.7rem; letter-spacing:1px; text-transform:uppercase; border-bottom:2px solid var(--border); text-align:left; font-weight:700; }
+.tbl td { padding:10px 14px; border-bottom:1px solid var(--border); color:#b0b2d0; vertical-align:middle; }
+.tbl td:first-child { font-family:'Fira Code',monospace; font-size:.72rem; color:var(--dim); }
+.tbl tr:hover td { background:rgba(255,255,255,0.015); }
+.yes { color:#69f0ae; font-weight:700; }
+.no  { color:#ef9a9a; font-weight:700; }
+.mono{ font-family:'Fira Code',monospace; font-size:.72rem; color:white; }
+
+/* ══ LOC/ILOC INTERACTIVE ══ */
+.df-grid {
+  display: grid;
+  gap: 2px;
+  background: var(--s3);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 14px 0;
+}
+.df-cell {
+  background: var(--s2);
+  padding: 9px 12px;
+  font-family: 'Fira Code', monospace;
+  font-size: .72rem;
+  text-align: center;
+  transition: all .25s;
+  user-select: none;
+  cursor: default;
+}
+.df-cell.header-row { background: rgba(0,229,255,0.08); color: var(--loc-c); font-weight: 600; }
+.df-cell.header-col { background: rgba(255,109,0,0.08); color: var(--iloc-c); font-weight: 600; }
+.df-cell.corner     { background: var(--s3); color: var(--muted); font-size: .62rem; }
+.df-cell.highlight-loc  { background: rgba(0,229,255,0.18) !important; color: var(--loc-c) !important; box-shadow: inset 0 0 0 1px var(--loc-c); font-weight: 700; }
+.df-cell.highlight-iloc { background: rgba(255,109,0,0.18) !important; color: var(--iloc-c) !important; box-shadow: inset 0 0 0 1px var(--iloc-c); font-weight: 700; }
+.df-cell.highlight-row  { background: rgba(105,240,174,0.1) !important; }
+.df-cell.highlight-col  { background: rgba(234,128,252,0.1) !important; }
+
+.selector-btns { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+.sel-btn {
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid;
+  font-family: 'Fira Code', monospace;
+  font-size: .7rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .2s;
+  background: transparent;
+}
+.sel-btn:hover { filter:brightness(1.4); transform:translateY(-1px); }
+.btn-loc  { color:var(--loc-c);  border-color:rgba(0,229,255,.4); }
+.btn-iloc { color:var(--iloc-c); border-color:rgba(255,109,0,.4); }
+.btn-res  { color:var(--dim);    border-color:var(--border); }
+
+/* ══ DEDUP VISUALIZER ══ */
+.dedup-table {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 14px 0;
+}
+.dup-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px;
+  transition: all .5s;
+}
+.dup-cell {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-family: 'Fira Code', monospace;
+  font-size: .7rem;
+  text-align: center;
+  transition: all .4s;
+}
+.dup-row.is-dup .dup-cell {
+  background: rgba(239,83,80,0.12);
+  border-color: rgba(239,83,80,0.35);
+  color: #ef9a9a;
+}
+.dup-row.is-dup.removed {
+  opacity: 0;
+  transform: translateX(20px);
+  max-height: 0;
+}
+.dup-row.header .dup-cell {
+  background: rgba(255,255,255,0.04);
+  color: var(--dim);
+  font-size: .65rem;
+  letter-spacing: 1px;
+}
+.dup-row.kept .dup-cell {
+  background: rgba(105,240,174,0.08);
+  border-color: rgba(105,240,174,0.3);
+  color: #69f0ae;
+}
+.dup-badge {
+  display: inline-block;
+  font-size: .6rem;
+  padding: 1px 6px;
+  border-radius: 4px;
+  margin-left: 6px;
+  font-weight: 700;
+}
+.badge-dup  { background:rgba(239,83,80,.2); color:#ef9a9a; }
+.badge-orig { background:rgba(105,240,174,.15); color:#69f0ae; }
+
+/* ══ PIPELINE FLOW ══ */
+.pipe-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 14px 0;
+}
+.pipe-step {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  position: relative;
+}
+.pipe-connector {
+  width: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+.pipe-dot {
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  border: 2px solid;
+  margin-top: 18px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+.pipe-line {
+  width: 2px;
+  flex: 1;
+  margin-left: 6px;
+  background: var(--border);
+}
+.pipe-content {
+  flex: 1;
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  margin-left: 10px;
+  transition: all .25s;
+}
+.pipe-content:hover { border-color: rgba(255,255,255,0.12); transform: translateX(3px); }
+.pipe-content h4 { font-family:'Syne',sans-serif; font-size:.88rem; font-weight:700; margin-bottom:4px; }
+.pipe-content p  { font-size:.78rem; color:var(--dim); line-height:1.6; }
+.pipe-content code { font-family:'Fira Code',monospace; font-size:.72rem; }
+
+/* ══ MEMORY / PERF BARS ══ */
+.perf-bars { background:#04040c; border:1px solid var(--border); border-radius:12px; padding:18px 20px; margin:14px 0; }
+.perf-row { margin-bottom:14px; }
+.perf-header { display:flex; justify-content:space-between; font-size:.75rem; margin-bottom:6px; color:#b0b2d0; }
+.perf-header code { font-family:'Fira Code',monospace; font-size:.7rem; }
+.perf-track { background:rgba(255,255,255,0.04); border-radius:6px; height:22px; overflow:hidden; }
+.perf-fill {
+  height:100%; border-radius:6px;
+  display:flex; align-items:center; padding-left:10px;
+  font-family:'Fira Code',monospace; font-size:.62rem; font-weight:600; color:#04040c;
+  transition: width 1.6s cubic-bezier(.16,1,.3,1);
+  white-space:nowrap; min-width:30px;
+}
+.fill-bad  { background:linear-gradient(90deg,#ef5350,#ff8a65); }
+.fill-mid  { background:linear-gradient(90deg,#ffa726,#ffcc80); }
+.fill-good { background:linear-gradient(90deg,#26c6da,#80deea); }
+.fill-best { background:linear-gradient(90deg,#69f0ae,#a5d6a7); }
+
+/* ══ GROUPBY VISUAL ══ */
+.group-visual { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:14px 0; }
+.group-bucket {
+  background: var(--s2);
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.group-header {
+  padding: 8px 14px;
+  font-family: 'Syne', sans-serif;
+  font-size: .82rem;
+  font-weight: 700;
+}
+.group-rows { padding: 8px 14px 12px; }
+.group-row {
+  font-family: 'Fira Code', monospace;
+  font-size: .7rem;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--dim);
+  display: flex;
+  justify-content: space-between;
+}
+.group-row:last-child { border: none; }
+.group-agg {
+  padding: 8px 14px;
+  font-family: 'Fira Code', monospace;
+  font-size: .78rem;
+  font-weight: 700;
+  border-top: 1px solid var(--border);
+}
+
+/* ══ MERGE/JOIN VISUAL ══ */
+.join-viz {
+  display: grid;
+  grid-template-columns: 1fr 80px 1fr;
+  gap: 10px;
+  align-items: center;
+  margin: 14px 0;
+  background: #04040c;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+.join-table { display:flex; flex-direction:column; gap:3px; }
+.join-cell {
+  font-family: 'Fira Code', monospace;
+  font-size: .7rem;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid;
+  text-align: center;
+  transition: all .3s;
+}
+.join-cell.jh { background:rgba(255,255,255,0.05); border-color:rgba(255,255,255,0.1); color:var(--dim); font-size:.62rem; text-transform:uppercase; letter-spacing:1px; }
+.jt-a .join-cell:not(.jh) { background:rgba(0,229,255,0.06); border-color:rgba(0,229,255,0.25); color:var(--loc-c); }
+.jt-b .join-cell:not(.jh) { background:rgba(234,128,252,0.06); border-color:rgba(234,128,252,0.25); color:var(--merge-c); }
+.join-mid { text-align:center; }
+.join-type-badge {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px;
+  font-family: 'Fira Code', monospace;
+  font-size: .65rem;
+  color: var(--dim);
+  margin-bottom: 6px;
+  cursor: pointer;
+  transition: all .2s;
+}
+.join-type-badge.active { border-color: var(--merge-c); color: var(--merge-c); background:rgba(234,128,252,0.08); }
+.join-type-badge:hover { filter:brightness(1.3); }
+.join-result { grid-column: 1/-1; }
+
+/* ══ DTYPE DISPLAY ══ */
+.dtype-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:14px 0; }
+@media(max-width:560px){ .dtype-grid{grid-template-columns:1fr 1fr;} }
+.dtype-card {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  text-align: center;
+  transition: all .25s;
+  cursor: default;
+}
+.dtype-card:hover { transform:translateY(-3px); border-color:rgba(255,255,255,.1); }
+.dtype-icon { font-size: 1.4rem; margin-bottom: 6px; }
+.dtype-name { font-family:'Fira Code',monospace; font-size:.78rem; font-weight:600; margin-bottom:4px; }
+.dtype-desc { font-size:.72rem; color:var(--dim); line-height:1.5; }
+
+/* ══ NULL PATTERNS ══ */
+.null-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.null-item { display:flex; align-items:flex-start; gap:10px; background:var(--s2); border:1px solid var(--border); border-radius:10px; padding:12px 14px; }
+.null-icon { font-size:1.2rem; flex-shrink:0; }
+.null-code { font-family:'Fira Code',monospace; font-size:.72rem; color:var(--null-c); font-weight:600; margin-bottom:3px; }
+.null-desc { font-size:.75rem; color:var(--dim); line-height:1.5; }
+
+/* ══ CHUNK DEMO ══ */
+.chunk-visual {
+  background: #04040c;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin: 14px 0;
+}
+.chunk-row-vis {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.chunk-lbl { font-family:'Fira Code',monospace; font-size:.68rem; color:var(--dim); width:80px; flex-shrink:0; }
+.chunks { display:flex; gap:4px; flex-wrap:wrap; }
+.chunk-block {
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-family: 'Fira Code', monospace;
+  font-size: .65rem;
+  font-weight: 600;
+  border: 1px solid;
+  transition: all .3s;
+  cursor: default;
+}
+.chunk-block:hover { transform:translateY(-2px); filter:brightness(1.3); }
+
+/* ══ PIVOT TABLE ══ */
+.pivot-table {
+  background: #04040c;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  margin: 14px 0;
+  overflow-x: auto;
+}
+.pivot-grid {
+  display: grid;
+  gap: 2px;
+}
+.pivot-cell {
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-family: 'Fira Code', monospace;
+  font-size: .7rem;
+  text-align: center;
+}
+.piv-h  { background:rgba(206,147,216,0.12); color:var(--pivot-c); font-weight:600; }
+.piv-idx{ background:rgba(206,147,216,0.06); color:var(--dim); }
+.piv-val{ background:rgba(255,255,255,0.03); color:#c0c2e0; }
+
+/* ══ NAV DOTS ══ */
+.nav-dots {
+  position: fixed;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  z-index: 100;
+}
+.nav-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.12);
+  cursor: pointer;
+  border: none;
+  transition: all .2s;
+}
+.nav-dot.active { transform:scale(1.5); }
+@media(max-width:840px){ .nav-dots{display:none;} }
+
+/* ══ REVEAL ══ */
+.reveal { opacity:0; transform:translateY(26px); transition:opacity .55s ease, transform .55s ease; }
+.reveal.vis { opacity:1; transform:translateY(0); }
+
+/* ══ CALLOUT ══ */
+.callout {
+  display: flex;
+  gap: 12px;
+  background: var(--s2);
+  border-radius: 10px;
+  padding: 13px 16px;
+  margin: 10px 0;
+  border-left: 3px solid;
+  font-size: .82rem;
+  color: #a0a2c0;
+  line-height: 1.65;
+  align-items: flex-start;
+}
+.callout strong { color: white; }
+.callout span.ci { flex-shrink:0; font-size:1rem; margin-top:1px; }
+</style>
+</head>
+<body>
+
+<nav class="nav-dots" id="navDots"></nav>
+
+<div class="wrap">
+
+<!-- ══ HERO ══ -->
+<div class="hero">
+  <div class="hero-tag">import pandas as pd · Data Engineer Edition</div>
+  <h1>
+    <span class="g1">Pandas & Pipeline</span><br>
+    <span class="g2">Mastery Guide</span>
+  </h1>
+  <p>loc, iloc, dedup, merge, groupby, apply, dtypes, nulls, chunking, pivots & pipeline optimization — kid stories + senior DE answers</p>
+  <div class="pills">
+    <a href="#s1" class="pill" style="color:var(--loc-c);border-color:rgba(0,229,255,.3);background:rgba(0,229,255,.05)">loc[] vs iloc[]</a>
+    <a href="#s2" class="pill" style="color:var(--dup-c);border-color:rgba(105,240,174,.3);background:rgba(105,240,174,.05)">drop_duplicates</a>
+    <a href="#s3" class="pill" style="color:var(--merge-c);border-color:rgba(234,128,252,.3);background:rgba(234,128,252,.05)">merge & join</a>
+    <a href="#s4" class="pill" style="color:var(--group-c);border-color:rgba(255,171,64,.3);background:rgba(255,171,64,.05)">groupby</a>
+    <a href="#s5" class="pill" style="color:var(--apply-c);border-color:rgba(128,203,196,.3);background:rgba(128,203,196,.05)">apply & transform</a>
+    <a href="#s6" class="pill" style="color:var(--dtype-c);border-color:rgba(239,154,154,.3);background:rgba(239,154,154,.05)">dtypes & casting</a>
+    <a href="#s7" class="pill" style="color:var(--null-c);border-color:rgba(255,241,118,.3);background:rgba(255,241,118,.05)">null handling</a>
+    <a href="#s8" class="pill" style="color:var(--pivot-c);border-color:rgba(206,147,216,.3);background:rgba(206,147,216,.05)">pivot tables</a>
+    <a href="#s9" class="pill" style="color:var(--chunk-c);border-color:rgba(144,202,249,.3);background:rgba(144,202,249,.05)">chunking large data</a>
+    <a href="#s10" class="pill" style="color:var(--perf-c);border-color:rgba(165,214,167,.3);background:rgba(165,214,167,.05)">pipeline optimization</a>
+    <a href="#s11" class="pill" style="color:var(--pipe-c);border-color:rgba(244,143,177,.3);background:rgba(244,143,177,.05)">df.pipe()</a>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     01  LOC vs ILOC
+═══════════════════════════════════════════════════ -->
+<div class="sec-head reveal" id="s1">
+  <div class="sec-num" style="color:var(--loc-c)">01</div>
+  <div class="sec-info">
+    <div class="sec-title" style="color:var(--loc-c)">loc[] vs iloc[]</div>
+    <div class="sec-sub">label-based · position-based · the trap everyone falls into</div>
+  </div>
+  <div class="sec-line"></div>
+</div>
+
+<div class="card reveal">
+  <div class="card-top" style="background:linear-gradient(90deg,var(--loc-c),var(--iloc-c))"></div>
+  <div class="card-in">
+
+    <div class="story" style="border-color:var(--loc-c)">
+      <div class="s-emoji">📍</div>
+      <div class="s-text">
+        <strong>Kid story:</strong> You're at a restaurant. <strong>loc</strong> is like saying <em>"I want the dish called 'Pasta Carbonara'"</em> — you use the NAME. <strong>iloc</strong> is like saying <em>"I want the 3rd item on the menu"</em> — you use the POSITION NUMBER. Same menu, completely different way of pointing to what you want. <strong>The trick: loc includes the end, iloc does not.</strong> loc is like "from Monday to Friday" (both included). iloc is like Python list slicing — the end is excluded.
+      </div>
+    </div>
+
+    <!-- INTERACTIVE DF GRID -->
+    <div style="font-size:.7rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:10px">⚡ Interactive — click to see loc[] vs iloc[] highlight</div>
+    <div class="selector-btns">
+      <button class="sel-btn btn-loc"  onclick="showLoc('row','r1')">loc['r1'] — row by label</button>
+      <button class="sel-btn btn-loc"  onclick="showLoc('col','revenue')">loc[:,  'revenue'] — col by name</button>
+      <button class="sel-btn btn-loc"  onclick="showLoc('cell','r2,name')">loc['r2','name'] — single cell</button>
+      <button class="sel-btn btn-loc"  onclick="showLoc('filter','high')">loc[df.revenue>60k] — filter</button>
+      <button class="sel-btn btn-iloc" onclick="showIloc('row',0)">iloc[0] — first row</button>
+      <button class="sel-btn btn-iloc" onclick="showIloc('row',-1)">iloc[-1] — last row</button>
+      <button class="sel-btn btn-iloc" onclick="showIloc('col',3)">iloc[:,3] — 4th column</button>
+      <button class="sel-btn btn-iloc" onclick="showIloc('slice','1:3')">iloc[1:3] — rows 1,2 (not 3!)</button>
+      <button class="sel-btn btn-res"  onclick="resetGrid()">reset</button>
+    </div>
+    <div class="df-grid" id="df-grid" style="grid-template-columns:repeat(6,1fr)"></div>
+    <div id="grid-explain" style="font-family:'Fira Code',monospace;font-size:.72rem;color:var(--dim);margin-top:8px;min-height:20px;text-align:center"></div>
+
+    <div class="g2" style="margin-top:20px">
+      <div class="mini" style="border-color:rgba(0,229,255,.2)">
+        <h4 style="color:var(--loc-c)">loc[] — Label Based</h4>
+        <ul>
+          <li>Uses row/column NAMES</li>
+          <li>End of slice is <strong style="color:white">INCLUSIVE</strong></li>
+          <li>Best for conditional filtering</li>
+          <li>Works with string indexes</li>
+          <li>loc[condition, columns] pattern</li>
+        </ul>
+      </div>
+      <div class="mini" style="border-color:rgba(255,109,0,.2)">
+        <h4 style="color:var(--iloc-c)">iloc[] — Integer Position</h4>
+        <ul>
+          <li>Uses NUMBERS (0,1,2...)</li>
+          <li>End of slice is <strong style="color:white">EXCLUSIVE</strong></li>
+          <li>Best for positional access</li>
+          <li>Works regardless of index</li>
+          <li>iloc[-1] = last row always</li>
+        </ul>
+      </div>
+    </div>
+
+<pre><span class="cm"># Setup DataFrame with custom string index</span>
+<span class="kw">df</span> = pd.DataFrame({
+    <span class="st">'customer'</span>: [<span class="st">'Alice'</span>,<span class="st">'Bob'</span>,<span class="st">'Charlie'</span>,<span class="st">'Dave'</span>],
+    <span class="st">'region'</span>:   [<span class="st">'North'</span>,<span class="st">'South'</span>,<span class="st">'North'</span>,<span class="st">'West'</span>],
+    <span class="st">'revenue'</span>:  [<span class="nm">50000</span>,<span class="nm">75000</span>,<span class="nm">30000</span>,<span class="nm">90000</span>],
+    <span class="st">'active'</span>:   [<span class="kw">True</span>,<span class="kw">True</span>,<span class="kw">False</span>,<span class="kw">True</span>]
+}, index=[<span class="st">'r0'</span>,<span class="st">'r1'</span>,<span class="st">'r2'</span>,<span class="st">'r3'</span>])  <span class="cm"># ← custom index</span>
+
+<span class="cm"># ── LOC: label-based ──────────────────────────────────────────</span>
+<span class="hl">df.loc[<span class="st">'r1'</span>]                              <span class="cm"># row labeled 'r1'</span></span>
+<span class="hl">df.loc[<span class="st">'r0'</span>:<span class="st">'r2'</span>]                         <span class="cm"># r0, r1, r2 — ALL THREE included!</span></span>
+<span class="hl">df.loc[<span class="st">'r1'</span>, <span class="st">'revenue'</span>]                   <span class="cm"># single cell: 75000</span></span>
+<span class="hl">df.loc[df[<span class="st">'revenue'</span>] > <span class="nm">60000</span>, [<span class="st">'customer'</span>,<span class="st">'revenue'</span>]]  <span class="cm"># WHERE + SELECT</span></span>
+
+<span class="cm"># ── ILOC: integer position ────────────────────────────────────</span>
+<span class="hl3">df.iloc[<span class="nm">0</span>]                                <span class="cm"># first row (position 0)</span></span>
+<span class="hl3">df.iloc[<span class="nm">-1</span>]                               <span class="cm"># last row ALWAYS works</span></span>
+<span class="hl3">df.iloc[<span class="nm">1</span>:<span class="nm">3</span>]                              <span class="cm"># rows 1,2 — NOT 3! (exclusive end)</span></span>
+<span class="hl3">df.iloc[:, <span class="nm">-1</span>]                            <span class="cm"># last column</span></span>
+<span class="hl3">df.iloc[<span class="nm">0</span>:<span class="nm">3</span>, <span class="nm">0</span>:<span class="nm">2</span>]                        <span class="cm"># first 3 rows, first 2 columns</span></span>
+
+<span class="cm"># ── THE TRAP: after filter, index gaps appear ─────────────────</span>
+<span class="kw">filtered</span> = df[df[<span class="st">'active'</span>] == <span class="kw">True</span>]     <span class="cm"># index: r0, r1, r3 (r2 gone!)</span>
+filtered.iloc[<span class="nm">2</span>]   <span class="cm"># → row r3 (position 2, label 'r3')</span>
+filtered.loc[<span class="st">'r3'</span>]  <span class="cm"># → same row, by label</span>
+filtered.loc[<span class="nm">2</span>]    <span class="cm"># → KeyError! '2' not in index!</span></pre>
+
+    <div class="callout" style="border-color:var(--iloc-c)">
+      <span class="ci">⚠️</span>
+      <div><strong>The classic interview trap:</strong> After filtering or sorting a DataFrame, the index has gaps (0,1,3,5...). <code style="font-family:'Fira Code',monospace;font-size:.78rem;color:var(--iloc-c)">iloc[2]</code> gets the 3rd row positionally. <code style="font-family:'Fira Code',monospace;font-size:.78rem;color:var(--loc-c)">loc[2]</code> looks for a row labeled '2' — KeyError! Use <code style="font-family:'Fira Code',monospace;font-size:.78rem;color:var(--dup-c)">reset_index(drop=True)</code> after filtering if you need clean positions.</div>
+    </div>
+
+    <div class="senior" style="background:rgba(0,229,255,.04);border-color:rgba(0,229,255,.18)">
+      <div class="s-lbl" style="color:var(--loc-c)">🏭 Senior DE Answer <span class="badge">say this</span></div>
+      <div class="s-quote">"In production I have a clear rule: <strong>iloc for programmatic/positional access</strong> — sampling, splitting train/test, iterating chunks — because it's predictable regardless of index state. <strong>loc for business logic filtering</strong> — <code>df.loc[df['region']=='North', ['customer','revenue']]</code> is the pandas equivalent of <code>SELECT customer, revenue WHERE region='North'</code>, readable to anyone. The trap I flag in code reviews: using loc with integer labels after a filter — the index may have gaps, so loc[2] silently gets the wrong row. My rule: after any filter or sort operation, always <code>reset_index(drop=True)</code> before using positional access, or explicitly use iloc throughout."</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     02  REMOVE DUPLICATES
+═══════════════════════════════════════════════════ -->
+<div class="sec-head reveal" id="s2">
+  <div class="sec-num" style="color:var(--dup-c)">02</div>
+  <div class="sec-info">
+    <div class="sec-title" style="color:var(--dup-c)">Removing Duplicates</div>
+    <div class="sec-sub">drop_duplicates · keep first/last/none · dedup patterns · CDC</div>
+  </div>
+  <div class="sec-line"></div>
+</div>
+
+<div class="card reveal">
+  <div class="card-top" style="background:var(--dup-c)"></div>
+  <div class="card-in">
+
+    <div class="story" style="border-color:var(--dup-c)">
+      <div class="s-emoji">🎭</div>
+      <div class="s-text">
+        <strong>Kid story:</strong> You have a list of party guests but people RSVPed multiple times. <strong>Bob RSVP'd 3 times</strong> — once on Monday, once on Wednesday, once on Friday. You only need ONE Bob at the party. <code>drop_duplicates(keep='first')</code> keeps Monday-Bob. <code>keep='last'</code> keeps Friday-Bob (most recent). <code>keep=False</code> throws ALL Bobs out — <em>"if you couldn't RSVP once properly, you're not coming!"</em>
+      </div>
+    </div>
+
+    <!-- INTERACTIVE DEDUP -->
+    <div style="font-size:.7rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:10px">⚡ Click to see which rows survive</div>
+    <div class="dedup-table" id="dedup-table"></div>
+    <div class="selector-btns" style="margin-top:10px">
+      <button class="sel-btn" style="color:var(--dup-c);border-color:rgba(105,240,174,.4)" onclick="runDedup('first')">keep='first'</button>
+      <button class="sel-btn" style="color:var(--iloc-c);border-color:rgba(255,109,0,.4)" onclick="runDedup('last')">keep='last'</button>
+      <button class="sel-btn" style="color:var(--dtype-c);border-color:rgba(239,154,154,.4)" onclick="runDedup('none')">keep=False</button>
+      <button class="sel-btn btn-res" onclick="resetDedup()">reset</button>
+    </div>
+    <div id="dedup-explain" style="font-family:'Fira Code',monospace;font-size:.72rem;color:var(--dim);margin-top:8px;min-height:20px"></div>
+
+<pre><span class="cm"># ── DETECT DUPLICATES FIRST ──────────────────────────────────</span>
+df.duplicated().sum()               <span class="cm"># count of duplicate rows</span>
+df[df.duplicated(keep=<span class="kw">False</span>)]       <span class="cm"># see ALL copies (originals + dupes)</span>
+df[<span class="st">'txn_id'</span>].value_counts()         <span class="cm"># frequency of each ID</span>
+df[<span class="st">'txn_id'</span>].is_unique              <span class="cm"># True/False — is column unique?</span>
+
+<span class="cm"># ── BASIC DROP_DUPLICATES ─────────────────────────────────────</span>
+<span class="hl">df.drop_duplicates()                    <span class="cm"># all cols must match, keep first</span></span>
+<span class="hl">df.drop_duplicates(subset=[<span class="st">'txn_id'</span>])  <span class="cm"># based on ONE column only</span></span>
+<span class="hl">df.drop_duplicates(subset=[<span class="st">'id'</span>,<span class="st">'date'</span>], keep=<span class="st">'last'</span>)  <span class="cm"># keep latest</span></span>
+<span class="hl">df.drop_duplicates(keep=<span class="kw">False</span>)         <span class="cm"># REMOVE all copies</span></span>
+<span class="hl">df.drop_duplicates(ignore_index=<span class="kw">True</span>)  <span class="cm"># reset index to 0,1,2...</span></span>
+
+<span class="cm"># ── ADVANCED: Keep row with MAX value (CDC pattern) ───────────</span>
+<span class="hl2">df_latest = (
+    df
+    .sort_values(<span class="st">'updated_at'</span>, ascending=<span class="kw">False</span>)
+    .drop_duplicates(subset=[<span class="st">'customer_id'</span>], keep=<span class="st">'first'</span>)
+    .sort_values(<span class="st">'customer_id'</span>)
+    .reset_index(drop=<span class="kw">True</span>)
+)</span>
+<span class="cm"># SQL equivalent: SELECT * FROM (</span>
+<span class="cm">#   SELECT *, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY updated_at DESC) rn</span>
+<span class="cm"># ) WHERE rn = 1</span>
+
+<span class="cm"># ── PATTERN: Dedup + aggregate (handle legitimate repeats) ────</span>
+<span class="kw">df_agg</span> = (df
+    .groupby(<span class="st">'txn_id'</span>)[<span class="st">'amount'</span>]
+    .agg([<span class="st">'count'</span>, <span class="st">'sum'</span>, <span class="st">'max'</span>])
+    .reset_index()
+)  <span class="cm"># if same ID appears 3x with different amounts — sum them, don't drop!</span></pre>
+
+    <div class="senior" style="background:rgba(105,240,174,.04);border-color:rgba(105,240,174,.18)">
+      <div class="s-lbl" style="color:var(--dup-c)">🏭 Senior DE Answer <span class="badge">say this</span></div>
+      <div class="s-quote">"Simple dedup is <code>drop_duplicates()</code> but real pipelines have nuanced cases. For <strong>CDC streams</strong> where the same primary key appears multiple times with different versions, I do <code>sort_values('updated_at', ascending=False).drop_duplicates(subset=['id'], keep='first')</code> — this is the pandas UPSERT equivalent of SQL's <code>ROW_NUMBER() OVER (PARTITION BY id ORDER BY updated_at DESC)</code>. For <strong>legitimate repeats</strong> — like a customer making multiple orders on the same day — I never drop, I aggregate. The business question to ask is: <em>should duplicates be collapsed or summed?</em> Getting that wrong causes incorrect revenue numbers. I also always check <code>df.duplicated().sum()</code> in data quality checks and alert if it's non-zero in a supposedly unique dataset."</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     03  MERGE & JOIN
+═══════════════════════════════════════════════════ -->
+<div class="sec-head reveal" id="s3">
+  <div class="sec-num" style="color:var(--merge-c)">03</div>
+  <div class="sec-info">
+    <div class="sec-title" style="color:var(--merge-c)">merge() & join()</div>
+    <div class="sec-sub">inner · left · right · outer · on/how parameters</div>
+  </div>
+  <div class="sec-line"></div>
+</div>
+
+<div class="card reveal">
+  <div class="card-top" style="background:var(--merge-c)"></div>
+  <div class="card-in">
+
+    <div class="story" style="border-color:var(--merge-c)">
+      <div class="s-emoji">🧩</div>
+      <div class="s-text">
+        <strong>Kid story:</strong> Table A is a list of <strong>students</strong>. Table B is a list of <strong>exam scores</strong>. You want to combine them by student ID. <strong>Inner join</strong> — only students who HAVE scores (both lists agree). <strong>Left join</strong> — ALL students, scores if they have them (null if not). <strong>Right join</strong> — ALL scores, student info if available. <strong>Outer join</strong> — everyone from both lists, nulls where data is missing.
+      </div>
+    </div>
+
+    <!-- JOIN TYPE VISUAL -->
+    <div class="join-viz" id="join-viz">
+      <div class="join-table jt-a" id="jt-a">
+        <div class="join-cell jh">orders (A)</div>
+        <div class="join-cell" id="ja-1">id:1 · Alice</div>
+        <div class="join-cell" id="ja-2">id:2 · Bob</div>
+        <div class="join-cell" id="ja-3">id:3 · Charlie</div>
+        <div class="join-cell" id="ja-4">id:5 · Eve</div>
+      </div>
+      <div class="join-mid">
+        <div class="join-type-badge active" id="jt-inner" onclick="setJoin('inner')">INNER</div>
+        <div class="join-type-badge" id="jt-left"  onclick="setJoin('left')">LEFT</div>
+        <div class="join-type-badge" id="jt-right" onclick="setJoin('right')">RIGHT</div>
+        <div class="join-type-badge" id="jt-outer" onclick="setJoin('outer')">OUTER</div>
+      </div>
+      <div class="join-table jt-b" id="jt-b">
+        <div class="join-cell jh">payments (B)</div>
+        <div class="join-cell" id="jb-1">id:1 · $500</div>
+        <div class="join-cell" id="jb-2">id:2 · $300</div>
+        <div class="join-cell" id="jb-4">id:4 · $700</div>
+        <div class="join-cell" id="jb-5">id:5 · $150</div>
+      </div>
+      <div class="join-result">
+        <div style="font-size:.68rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px">Result ↓</div>
+        <div id="join-result-display" style="font-family:'Fira Code',monospace;font-size:.72rem;color:#a0a2c0;background:#04040c;border-radius:8px;padding:12px 14px;line-height:1.8"></div>
+      </div>
+    </div>
+
+<pre><span class="cm"># ── MERGE SYNTAX ─────────────────────────────────────────────</span>
+<span class="kw">result</span> = pd.merge(
+    orders,                    <span class="cm"># left DataFrame</span>
+    payments,                  <span class="cm"># right DataFrame</span>
+    on=<span class="st">'customer_id'</span>,          <span class="cm"># join key (same name in both)</span>
+    how=<span class="st">'inner'</span>               <span class="cm"># 'inner' | 'left' | 'right' | 'outer'</span>
+)
+
+<span class="cm"># Different column names in each table</span>
+pd.merge(orders, customers,
+         left_on=<span class="st">'cust_id'</span>,    <span class="cm"># column name in left df</span>
+         right_on=<span class="st">'id'</span>,         <span class="cm"># column name in right df</span>
+         how=<span class="st">'left'</span>)
+
+<span class="cm"># Merge on MULTIPLE keys (e.g. date + store_id)</span>
+pd.merge(sales, targets, on=[<span class="st">'date'</span>, <span class="st">'store_id'</span>], how=<span class="st">'left'</span>)
+
+<span class="cm"># ── DETECT JOIN EXPLOSION ────────────────────────────────────</span>
+<span class="hle">before = <span class="fn">len</span>(df_left)
+result = pd.merge(df_left, df_right, on=<span class="st">'key'</span>, how=<span class="st">'left'</span>)
+after  = <span class="fn">len</span>(result)
+<span class="kw">if</span> after > before:
+    <span class="fn">print</span>(<span class="st">f"JOIN EXPLOSION: {before} → {after} rows. Check for duplicates in right table!"</span>)</span>
+
+<span class="cm"># validate parameter prevents silent explosions</span>
+pd.merge(left, right, on=<span class="st">'id'</span>, validate=<span class="st">'1:1'</span>)  <span class="cm"># raises if not 1-to-1</span>
+pd.merge(left, right, on=<span class="st">'id'</span>, validate=<span class="st">'m:1'</span>)  <span class="cm"># many-to-one</span></pre>
+
+    <div class="senior" style="background:rgba(234,128,252,.04);border-color:rgba(234,128,252,.18)">
+      <div class="s-lbl" style="color:var(--merge-c)">🏭 Senior DE Answer <span class="badge">say this</span></div>
+      <div class="s-quote">"The silent killer in pandas joins is <strong>join explosion</strong> — when the right table has duplicate keys, a left join multiplies rows without warning. In production I always check <code>len(result) == len(df_left)</code> after a left join, or use <code>validate='m:1'</code> to raise an explicit error. I also use the <code>indicator=True</code> parameter to add a <code>_merge</code> column showing whether each row came from 'left_only', 'right_only', or 'both' — invaluable for debugging data gaps. For very large tables, if both sides are sorted by the join key, consider <code>merge_asof</code> for efficient range joins. The SQL equivalent mental model: pandas merge is JOIN, validate is adding a UNIQUE constraint check before the join."</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     04  GROUPBY
+═══════════════════════════════════════════════════ -->
+<div class="sec-head reveal" id="s4">
+  <div class="sec-num" style="color:var(--group-c)">04</div>
+  <div class="sec-info">
+    <div class="sec-title" style="color:var(--group-c)">groupby() & agg()</div>
+    <div class="sec-sub">split-apply-combine · named aggregations · transform vs agg</div>
+  </div>
+  <div class="sec-line"></div>
+</div>
+
+<div class="card reveal">
+  <div class="card-top" style="background:var(--group-c)"></div>
+  <div class="card-in">
+
+    <div class="story" style="border-color:var(--group-c)">
+      <div class="s-emoji">🗂️</div>
+      <div class="s-text">
+        <strong>Kid story:</strong> Teacher has 30 student papers. She wants the average grade per class. She <strong>sorts papers into piles by class</strong> (split). Then she <strong>calculates the average of each pile</strong> (apply). Then she <strong>writes the results on a new sheet</strong> (combine). That's groupby — <strong>split → apply → combine</strong>. It's SQL's GROUP BY but more powerful because you can apply ANY function.
+      </div>
+    </div>
+
+    <!-- GROUPBY VISUAL -->
+    <div class="group-visual">
+      <div class="group-bucket">
+        <div class="group-header" style="background:rgba(0,229,255,0.08);color:var(--loc-c)">🌍 Region: North</div>
+        <div class="group-rows">
+          <div class="group-row"><span>Alice</span><span>$50,000</span></div>
+          <div class="group-row"><span>Charlie</span><span>$30,000</span></div>
+        </div>
+        <div class="group-agg" style="color:var(--dup-c)">SUM = $80,000 · COUNT = 2 · AVG = $40,000</div>
+      </div>
+      <div class="group-bucket">
+        <div class="group-header" style="background:rgba(234,128,252,0.08);color:var(--merge-c)">🌍 Region: South</div>
+        <div class="group-rows">
+          <div class="group-row"><span>Bob</span><span>$75,000</span></div>
+          <div class="group-row"><span>Eve</span><span>$45,000</span></div>
+        </div>
+        <div class="group-agg" style="color:var(--dup-c)">SUM = $120,000 · COUNT = 2 · AVG = $60,000</div>
+      </div>
+    </div>
+
+<pre><span class="cm"># ── BASIC GROUPBY ────────────────────────────────────────────</span>
+df.groupby(<span class="st">'region'</span>)[<span class="st">'revenue'</span>].sum()
+df.groupby(<span class="st">'region'</span>)[<span class="st">'revenue'</span>].agg([<span class="st">'sum'</span>,<span class="st">'mean'</span>,<span class="st">'count'</span>,<span class="st">'max'</span>])
+
+<span class="cm"># ── NAMED AGGREGATIONS (pandas ≥ 0.25) — cleaner output ──────</span>
+<span class="hl">result = df.groupby(<span class="st">'region'</span>).agg(
+    total_revenue   = (<span class="st">'revenue'</span>, <span class="st">'sum'</span>),
+    avg_revenue     = (<span class="st">'revenue'</span>, <span class="st">'mean'</span>),
+    customer_count  = (<span class="st">'customer'</span>, <span class="st">'nunique'</span>),
+    max_deal        = (<span class="st">'revenue'</span>, <span class="st">'max'</span>),
+    active_pct      = (<span class="st">'active'</span>, <span class="st">'mean'</span>)   <span class="cm"># mean of bool = % True</span>
+).reset_index()</span>
+
+<span class="cm"># ── TRANSFORM vs AGG — critical difference! ───────────────────</span>
+<span class="cm"># agg:       returns FEWER rows (one per group)</span>
+<span class="cm"># transform: returns SAME number of rows (broadcasts back)</span>
+
+<span class="hl2">df[<span class="st">'region_avg'</span>] = df.groupby(<span class="st">'region'</span>)[<span class="st">'revenue'</span>].<span class="fn">transform</span>(<span class="st">'mean'</span>)
+df[<span class="st">'pct_of_region'</span>] = df[<span class="st">'revenue'</span>] / df[<span class="st">'region_avg'</span>] * <span class="nm">100</span></span>
+<span class="cm"># → each row now has its region's average AND its % share — no join needed!</span>
+
+<span class="cm"># ── GROUPBY WITH CUSTOM FUNCTION ─────────────────────────────</span>
+df.groupby(<span class="st">'region'</span>).apply(<span class="kw">lambda</span> g: g.nlargest(<span class="nm">3</span>, <span class="st">'revenue'</span>))
+<span class="cm"># → top 3 customers per region</span></pre>
+
+    <div class="senior" style="background:rgba(255,171,64,.04);border-color:rgba(255,171,64,.18)">
+      <div class="s-lbl" style="color:var(--group-c)">🏭 Senior DE Answer <span class="badge">say this</span></div>
+      <div class="s-quote">"The <strong>transform vs agg distinction</strong> is the question that separates pandas novices from experienced users. agg collapses to one row per group — equivalent to SQL GROUP BY. transform broadcasts the aggregate value back to every row at the original cardinality — equivalent to a window function like <code>AVG(revenue) OVER (PARTITION BY region)</code>. I use transform constantly for <strong>normalization and percentage-of-total calculations</strong> without needing a self-join. Named aggregations with <code>pd.NamedAgg</code> or the tuple syntax are essential for readable code — the column name is self-documenting. For large groupby operations, setting the group key as the index before groupby can improve performance by 20-40%."</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     05  APPLY & TRANSFORM
+═══════════════════════════════════════════════════ -->
+<div class="sec-head reveal" id="s5">
+  <div class="sec-num" style="color:var(--apply-c)">05</div>
+  <div class="sec-info">
+    <div class="sec-title" style="color:var(--apply-c)">apply() & vectorization</div>
+    <div class="sec-sub">apply vs vectorized ops · when apply is OK · performance trap</div>
+  </div>
+  <div class="sec-line"></div>
+</div>
+
+<div class="card reveal">
+  <div class="card-top" style="background:var(--apply-c)"></div>
+  <div class="card-in">
+
+    <div class="story" style="border-color:var(--apply-c)">
+      <div class="s-emoji">⚡</div>
+      <div class="s-text">
+        <strong>Kid story:</strong> You need to paint 1000 fence posts. <strong>apply()</strong> is painting one post at a time with one brush. <strong>Vectorization</strong> is a machine that dips ALL 1000 posts at once. Both paint every post. But the machine is <strong>100x faster</strong>. Pandas is secretly that machine — when you write <code>df['col'] * 2</code>, it uses NumPy to operate on the entire array at once, not one row at a time. <strong>apply() should be your last resort, not your first instinct.</strong>
+      </div>
+    </div>
+
+    <div class="perf-bars" id="apply-perf">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:14px">Speed comparison — 1 million rows</div>
+      <div class="perf-row">
+        <div class="perf-header"><span>apply(lambda) — row by row Python loop</span><span><code>~12 seconds</code></span></div>
+        <div class="perf-track"><div class="perf-fill fill-bad" id="pb1" style="width:0%">12s</div></div>
+      </div>
+      <div class="perf-row">
+        <div class="perf-header"><span>apply() with np function</span><span><code>~3 seconds</code></span></div>
+        <div class="perf-track"><div class="perf-fill fill-mid" id="pb2" style="width:0%">3s</div></div>
+      </div>
+      <div class="perf-row">
+        <div class="perf-header"><span>Vectorized pandas operations</span><span><code>~0.08 seconds</code></span></div>
+        <div class="perf-track"><div class="perf-fill fill-good" id="pb3" style="width:0%">0.08s</div></div>
+      </div>
+      <div class="perf-row">
+        <div class="perf-header"><span>NumPy direct operations</span><span><code>~0.02 seconds</code></span></div>
+        <div class="perf-track"><div class="perf-fill fill-best" id="pb4" style="width:0%">0.02s</div></div>
+      </div>
+    </div>
+
+<pre><span class="cm"># ❌ SLOW: apply() row by row (Python loop internally)</span>
+<span class="hle">df[<span class="st">'tax'</span>] = df[<span class="st">'revenue'</span>].<span class="fn">apply</span>(<span class="kw">lambda</span> x: x * <span class="nm">1.18</span>)
+df[<span class="st">'label'</span>] = df[<span class="st">'revenue'</span>].<span class="fn">apply</span>(<span class="kw">lambda</span> x: <span class="st">'high'</span> <span class="kw">if</span> x > <span class="nm">1000</span> <span class="kw">else</span> <span class="st">'low'</span>)</span>
+
+<span class="cm"># ✅ FAST: vectorized pandas / numpy operations</span>
+<span class="hl">df[<span class="st">'tax'</span>]   = df[<span class="st">'revenue'</span>] * <span class="nm">1.18</span>                  <span class="cm"># arithmetic: instant</span>
+df[<span class="st">'label'</span>] = np.where(df[<span class="st">'revenue'</span>] > <span class="nm">1000</span>, <span class="st">'high'</span>, <span class="st">'low'</span>)  <span class="cm"># conditional</span>
+df[<span class="st">'upper'</span>] = df[<span class="st">'name'</span>].str.upper()               <span class="cm"># str accessor</span>
+df[<span class="st">'bucket'</span>]= pd.cut(df[<span class="st">'revenue'</span>], bins=[<span class="nm">0</span>,<span class="nm">1000</span>,<span class="nm">5000</span>,np.inf], labels=[<span class="st">'low'</span>,<span class="st">'mid'</span>,<span class="st">'high'</span>])</span>
+
+<span class="cm"># ── WHEN APPLY IS ACTUALLY OK ─────────────────────────────────</span>
+<span class="hl2"><span class="cm"># 1. Complex multi-column logic that can't be vectorized</span>
+df.<span class="fn">apply</span>(<span class="kw">lambda</span> row: classify(row[<span class="st">'a'</span>], row[<span class="st">'b'</span>], row[<span class="st">'c'</span>]), axis=<span class="nm">1</span>)
+
+<span class="cm"># 2. Applying a function to each GROUP (not each row)</span>
+df.groupby(<span class="st">'region'</span>).<span class="fn">apply</span>(<span class="kw">lambda</span> g: g.nlargest(<span class="nm">3</span>, <span class="st">'revenue'</span>))
+
+<span class="cm"># 3. Custom aggregation per column (axis=0)</span>
+df.apply(<span class="kw">lambda</span> col: col.max() - col.min())  <span class="cm"># range of each column</span></span>
+
+<span class="cm"># ── VECTORIZATION PATTERNS ───────────────────────────────────</span>
+df[<span class="st">'clean'</span>] = df[<span class="st">'raw'</span>].str.strip().str.lower().str.replace(<span class="st">' '</span>,<span class="st">'_'</span>)
+df[<span class="st">'flag'</span>]  = (df[<span class="st">'a'</span>] > <span class="nm">100</span>) & (df[<span class="st">'b'</span>].isin([<span class="st">'X'</span>,<span class="st">'Y'</span>]))
+df[<span class="st">'mapped'</span>]= df[<span class="st">'code'</span>].map({<span class="st">'A'</span>:<span class="st">'Active'</span>, <span class="st">'I'</span>:<span class="st">'Inactive'</span>})</pre>
+
+    <div class="senior" style="background:rgba(128,203,196,.04);border-color:rgba(128,203,196,.18)">
+      <div class="s-lbl" style="color:var(--apply-c)">🏭 Senior DE Answer <span class="badge">say this</span></div>
+      <div class="s-quote">"apply() is the most misused pandas method I see in code reviews. <strong>apply(lambda) is a Python for-loop with extra syntax</strong> — it loses all of pandas' vectorization benefits. My rule: if I'm tempted to write apply(lambda x: ...) for arithmetic or simple conditionals, I force myself to find the vectorized equivalent first. <code>np.where</code> for if/else, <code>pd.cut</code>/<code>pd.qcut</code> for binning, <code>.str</code> accessor for string ops, <code>.map(dict)</code> for lookups. Apply IS appropriate for complex multi-column logic that genuinely can't be expressed vectorially, or for groupby.apply where you need the group as a DataFrame. For 1M+ rows, the difference between apply and vectorized ops is 100-600x — that's the difference between a pipeline taking 2 minutes and taking seconds."</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     06  DTYPES & CASTING
+═══════════════════════════════════════════════════ -->
+<div class="sec-head reveal" id="s6">
+  <div class="sec-num" style="color:var(--dtype-c)">06</div>
+  <div class="sec-info">
+    <div class="sec-title" style="color:var(--dtype-c)">dtypes & Type Casting</div>
+    <div class="sec-sub">astype · memory optimization · category dtype · int vs float</div>
+  </div>
+  <div class="sec-line"></div>
+</div>
+
+<div class="card reveal">
+  <div class="card-top" style="background:var(--dtype-c)"></div>
+  <div class="card-in">
+
+    <div class="story" style="border-color:var(--dtype-c)">
+      <div class="s-emoji">📦</div>
+      <div class="s-text">
+        <strong>Kid story:</strong> You're packing boxes. You have a <strong>tiny ring</strong> (a number), and you put it in a <strong>huge wardrobe box</strong> (float64). Wasteful! You could put it in a <strong>small jewellery box</strong> (int8) and save 8x space. dtypes are the box sizes for your data. <strong>Choosing the right box</strong> means your data fits in RAM and your pipeline runs faster. A column with only "North/South/West" shouldn't be an object string — it should be <strong>category</strong> dtype, using one small lookup table instead of storing the string 1 million times.
+      </div>
+    </div>
+
+    <div class="dtype-grid">
+      <div class="dtype-card" style="border-color:rgba(0,229,255,.2)">
+        <div class="dtype-icon">🔢</div>
+        <div class="dtype-name" style="color:var(--loc-c)">int8/16/32/64</div>
+        <div class="dtype-desc">Integers. int8 = -128 to 127. Use smallest that fits. Default int64 wastes 8x if int8 works</div>
+      </div>
+      <div class="dtype-card" style="border-color:rgba(255,109,0,.2)">
+        <div class="dtype-icon">🔣</div>
+        <div class="dtype-name" style="color:var(--iloc-c)">float32/64</div>
+        <div class="dtype-desc">Decimals. float32 is half the size of float64. For ML features, float32 is usually enough</div>
+      </div>
+      <div class="dtype-card" style="border-color:rgba(105,240,174,.2)">
+        <div class="dtype-icon">🏷️</div>
+        <div class="dtype-name" style="color:var(--dup-c)">category</div>
+        <div class="dtype-desc">Low-cardinality strings (status, region, type). Stores one int per value instead of full string</div>
+      </div>
+      <div class="dtype-card" style="border-color:rgba(234,128,252,.2)">
+        <div class="dtype-icon">📅</div>
+        <div class="dtype-name" style="color:var(--merge-c)">datetime64</div>
+        <div class="dtype-desc">Dates stored as int64 nanoseconds. Enables .dt accessor: .dt.year, .dt.month, .dt.dayofweek</div>
+      </div>
+      <div class="dtype-card" style="border-color:rgba(255,241,118,.2)">
+        <div class="dtype-icon">✅</div>
+        <div class="dtype-name" style="color:var(--null-c)">bool</div>
+        <div class="dtype-desc">True/False. Only 1 bit needed. object dtype wastes 64x. Always cast flag columns to bool</div>
+      </div>
+      <div class="dtype-card" style="border-color:rgba(239,154,154,.2)">
+        <div class="dtype-icon">📝</div>
+        <div class="dtype-name" style="color:var(--dtype-c)">object/string</div>
+        <div class="dtype-desc">Arbitrary Python objects. Most memory-hungry. Convert to category if &lt;50 unique values</div>
+      </div>
+    </div>
+
+<pre><span class="cm"># ── CHECK TYPES AND MEMORY ───────────────────────────────────</span>
+df.dtypes
+df.memory_usage(deep=<span class="kw">True</span>)              <span class="cm"># bytes per column</span>
+df.memory_usage(deep=<span class="kw">True</span>).sum() / <span class="nm">1024</span>**<span class="nm">2</span>  <span class="cm"># total MB</span>
+df.info(memory_usage=<span class="st">'deep'</span>)             <span class="cm"># full summary</span>
+
+<span class="cm"># ── OPTIMIZE DTYPES — reduce memory by 60-80% ────────────────</span>
+<span class="hl">df[<span class="st">'customer_id'</span>] = df[<span class="st">'customer_id'</span>].astype(<span class="st">'int32'</span>)    <span class="cm"># was int64</span>
+df[<span class="st">'amount'</span>]      = df[<span class="st">'amount'</span>].astype(<span class="st">'float32'</span>)    <span class="cm"># was float64</span>
+df[<span class="st">'region'</span>]      = df[<span class="st">'region'</span>].astype(<span class="st">'category'</span>)   <span class="cm"># was object ← BIG WIN</span>
+df[<span class="st">'active'</span>]      = df[<span class="st">'active'</span>].astype(<span class="st">'bool'</span>)       <span class="cm"># was object</span>
+df[<span class="st">'created_at'</span>]  = pd.to_datetime(df[<span class="st">'created_at'</span>])  <span class="cm"># string → datetime</span></span>
+
+<span class="cm"># ── AUTO-OPTIMIZE FUNCTION ────────────────────────────────────</span>
+<span class="hl2"><span class="kw">def</span> <span class="fn">optimize_dtypes</span>(df):
+    <span class="kw">for</span> col <span class="kw">in</span> df.select_dtypes(<span class="st">'int64'</span>).columns:
+        df[col] = pd.to_numeric(df[col], downcast=<span class="st">'integer'</span>)
+    <span class="kw">for</span> col <span class="kw">in</span> df.select_dtypes(<span class="st">'float64'</span>).columns:
+        df[col] = pd.to_numeric(df[col], downcast=<span class="st">'float'</span>)
+    <span class="kw">for</span> col <span class="kw">in</span> df.select_dtypes(<span class="st">'object'</span>).columns:
+        <span class="kw">if</span> df[col].nunique() / <span class="fn">len</span>(df) < <span class="nm">0.05</span>:  <span class="cm"># &lt;5% unique = low cardinality</span>
+            df[col] = df[col].astype(<span class="st">'category'</span>)
+    <span class="kw">return</span> df</span></pre>
+
+    <div class="senior" style="background:rgba(239,154,154,.04);border-color:rgba(239,154,154,.18)">
+      <div class="s-lbl" style="color:var(--dtype-c)">🏭 Senior DE Answer <span class="badge">say this</span></div>
+      <div class="s-quote">"dtype optimization is one of the highest-ROI pipeline improvements — I routinely reduce DataFrame memory by 60-80% with 10 lines of code. The biggest wins: <strong>category dtype</strong> for low-cardinality string columns like region, status, product_type — instead of storing a 10-character string 5 million times, pandas stores one lookup table and 5M small integers. <strong>int32 instead of int64</strong> for IDs under 2 billion. <strong>float32 for ML features</strong> where you don't need float64 precision. I have a standard <code>optimize_dtypes()</code> function I run on every DataFrame after loading from CSV, before any transformations — it's the first step in my data loading pattern. On a 50-column, 10M-row dataset, this often takes a 4GB DataFrame to under 800MB, which is the difference between fitting in RAM and having to chunk."</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     07  NULL HANDLING
+═══════════════════════════════════════════════════ -->
+<div class="sec-head reveal" id="s7">
+  <div class="sec-num" style="color:var(--null-c)">07</div>
+  <div class="sec-info">
+    <div class="sec-title" style="color:var(--null-c)">Null Handling</div>
+    <div class="sec-sub">isnull · fillna · dropna · interpolate · null strategies</div>
+  </div>
+  <div class="sec-line"></div>
+</div>
+
+<div class="card reveal">
+  <div class="card-top" style="background:var(--null-c)"></div>
+  <div class="card-in">
+
+    <div class="story" style="border-color:var(--null-c)">
+      <div class="s-emoji">🕳️</div>
+      <div class="s-text">
+        <strong>Kid story:</strong> You have a spreadsheet of student grades. Some students were absent on exam day — they have <strong>blank cells</strong> (NaN = Not a Number). What do you do? <strong>Option 1</strong>: Remove those students entirely (dropna — risky, loses data). <strong>Option 2</strong>: Give them a default grade (fillna — simple). <strong>Option 3</strong>: Guess their grade based on neighbors (interpolate). <strong>Option 4</strong>: Give them the class average (fillna with mean). Each choice has different consequences for your analysis.
+      </div>
+    </div>
+
+    <div class="null-grid">
+      <div class="null-item"><div class="null-icon">🔍</div><div><div class="null-code">df.isnull().sum()</div><div class="null-desc">Count nulls per column — first thing to run on any new dataset</div></div></div>
+      <div class="null-item"><div class="null-icon">🗑️</div><div><div class="null-code">df.dropna()</div><div class="null-desc">Remove rows with ANY null. Use subset=['col'] to be specific</div></div></div>
+      <div class="null-item"><div class="null-icon">🔢</div><div><div class="null-code">df.fillna(0)</div><div class="null-desc">Replace null with value. Use method='ffill'/'bfill' for time series</div></div></div>
+      <div class="null-item"><div class="null-icon">📈</div><div><div class="null-code">df.interpolate()</div><div class="null-desc">Estimate nulls from surrounding values — great for time series gaps</div></div></div>
+      <div class="null-item"><div class="null-icon">🎯</div><div><div class="null-code">df.fillna(df.mean())</div><div class="null-desc">Fill with column mean/median — common for numeric features in ML pipelines</div></div></div>
+      <div class="null-item"><div class="null-icon">✅</div><div><div class="null-code">df.notnull()</div><div class="null-desc">Boolean mask — True where data exists. Useful for filtering and assertions</div></div></div>
+    </div>
+
+<pre><span class="cm"># ── NULL AUDIT (always run this first) ───────────────────────</span>
+<span class="hl">null_report = pd.DataFrame({
+    <span class="st">'nulls'</span>:   df.isnull().sum(),
+    <span class="st">'pct'</span>:     (df.isnull().sum() / <span class="fn">len</span>(df) * <span class="nm">100</span>).round(<span class="nm">2</span>),
+    <span class="st">'dtype'</span>:   df.dtypes
+}).sort_values(<span class="st">'pct'</span>, ascending=<span class="kw">False</span>)</span>
+
+<span class="cm"># ── STRATEGIES ───────────────────────────────────────────────</span>
+<span class="cm"># Drop rows where key columns are null</span>
+df.dropna(subset=[<span class="st">'customer_id'</span>, <span class="st">'amount'</span>], inplace=<span class="kw">True</span>)
+
+<span class="cm"># Fill with statistics</span>
+df[<span class="st">'revenue'</span>].fillna(df[<span class="st">'revenue'</span>].median(), inplace=<span class="kw">True</span>)
+
+<span class="cm"># Forward fill (time series — carry last known value forward)</span>
+df_ts = df.sort_values(<span class="st">'date'</span>)
+df_ts[<span class="st">'price'</span>] = df_ts[<span class="st">'price'</span>].fillna(method=<span class="st">'ffill'</span>)
+
+<span class="cm"># Fill nulls with GROUP statistics (smarter!)</span>
+<span class="hl2">df[<span class="st">'revenue'</span>] = df.groupby(<span class="st">'region'</span>)[<span class="st">'revenue'</span>].transform(
+    <span class="kw">lambda</span> x: x.fillna(x.median())  <span class="cm"># fill with REGION median, not global</span>
+)</span>
+
+<span class="cm"># Assert no nulls in critical columns (pipeline guard)</span>
+<span class="hle"><span class="kw">assert</span> df[<span class="st">'customer_id'</span>].notnull().all(), <span class="st">"NULL customer_ids found!"</span>
+<span class="kw">assert</span> df[<span class="st">'amount'</span>].notnull().all(),      <span class="st">"NULL amounts found!"</span></span></pre>
+
+    <div class="senior" style="background:rgba(255,241,118,.04);border-color:rgba(255,241,118,.18)">
+      <div class="s-lbl" style="color:var(--null-c)">🏭 Senior DE Answer <span class="badge">say this</span></div>
+      <div class="s-quote">"Null handling is a <strong>business decision disguised as a technical one</strong>. Dropping nulls is fast but silently biases your dataset — if customers in one region tend not to report revenue, dropping their rows skews your regional analysis. I always start with a null audit: count and percentage per column, cross-tabulated with key dimensions. For pipeline robustness, I use <strong>assert statements as data quality gates</strong> — if a primary key column contains nulls, the pipeline should fail loudly, not silently corrupt downstream tables. For time-series gaps, forward-fill is usually correct business logic — carry the last known value forward. For ML feature pipelines, I fill with group-level statistics rather than global means — a missing revenue for a 'West' customer should be filled with the West median, not the global median."</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     08  PIVOT TABLES
+═══════════════════════════════════════════════════ -->
+<div class="sec-head reveal" id="s8">
+  <div class="sec-num" style="color:var(--pivot-c)">08</div>
+  <div class="sec-info">
+    <div class="sec-title" style="color:var(--pivot-c)">pivot_table() & melt()</div>
+    <div class="sec-sub">wide ↔ long · reshape data · cross-tabulation</div>
+  </div>
+  <div class="sec-line"></div>
+</div>
+
+<div class="card reveal">
+  <div class="card-top" style="background:var(--pivot-c)"></div>
+  <div class="card-in">
+
+    <div class="story" style="border-color:var(--pivot-c)">
+      <div class="s-emoji">🔄</div>
+      <div class="s-text">
+        <strong>Kid story:</strong> You have a long shopping receipt (long format) — each line says <em>"Monday, Alice bought Apples, $5"</em>. <strong>pivot_table</strong> turns it into a spreadsheet matrix — rows are people, columns are days, values are money spent. <strong>melt()</strong> does the reverse — takes that wide matrix and turns it back into the long receipt. <strong>Wide format</strong> is great for Excel and reports. <strong>Long format</strong> is what databases and SQL prefer.
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 40px 1fr;gap:10px;align-items:center;margin:14px 0">
+      <div class="pivot-table">
+        <div style="font-size:.65rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px">LONG FORMAT (database style)</div>
+        <div style="font-family:'Fira Code',monospace;font-size:.7rem;display:flex;flex-direction:column;gap:3px">
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px">
+            <div style="background:rgba(255,255,255,0.05);border-radius:4px;padding:4px 8px;color:var(--muted);font-size:.62rem;text-transform:uppercase">name</div>
+            <div style="background:rgba(255,255,255,0.05);border-radius:4px;padding:4px 8px;color:var(--muted);font-size:.62rem;text-transform:uppercase">region</div>
+            <div style="background:rgba(255,255,255,0.05);border-radius:4px;padding:4px 8px;color:var(--muted);font-size:.62rem;text-transform:uppercase">revenue</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px">
+            <div style="background:rgba(206,147,216,0.06);border:1px solid rgba(206,147,216,0.2);border-radius:4px;padding:4px 8px">Alice</div>
+            <div style="background:rgba(0,229,255,0.06);border:1px solid rgba(0,229,255,0.2);border-radius:4px;padding:4px 8px">North</div>
+            <div style="border:1px solid var(--border);border-radius:4px;padding:4px 8px">50000</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px">
+            <div style="background:rgba(206,147,216,0.06);border:1px solid rgba(206,147,216,0.2);border-radius:4px;padding:4px 8px">Bob</div>
+            <div style="background:rgba(234,128,252,0.06);border:1px solid rgba(234,128,252,0.2);border-radius:4px;padding:4px 8px">South</div>
+            <div style="border:1px solid var(--border);border-radius:4px;padding:4px 8px">75000</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px">
+            <div style="background:rgba(206,147,216,0.06);border:1px solid rgba(206,147,216,0.2);border-radius:4px;padding:4px 8px">Alice</div>
+            <div style="background:rgba(234,128,252,0.06);border:1px solid rgba(234,128,252,0.2);border-radius:4px;padding:4px 8px">South</div>
+            <div style="border:1px solid var(--border);border-radius:4px;padding:4px 8px">30000</div>
+          </div>
+        </div>
+      </div>
+      <div style="text-align:center;color:var(--pivot-c);font-size:1.2rem;font-weight:700">⇄</div>
+      <div class="pivot-table">
+        <div style="font-size:.65rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px">WIDE FORMAT (report style)</div>
+        <div style="font-family:'Fira Code',monospace;font-size:.7rem;display:flex;flex-direction:column;gap:3px">
+          <div style="display:grid;grid-template-columns:80px 1fr 1fr;gap:4px">
+            <div style="background:rgba(255,255,255,0.05);border-radius:4px;padding:4px 8px;color:var(--muted);font-size:.62rem">name\region</div>
+            <div style="background:rgba(0,229,255,0.1);border-radius:4px;padding:4px 8px;color:var(--loc-c);text-align:center">North</div>
+            <div style="background:rgba(234,128,252,0.1);border-radius:4px;padding:4px 8px;color:var(--merge-c);text-align:center">South</div>
+          </div>
+          <div style="display:grid;grid-template-columns:80px 1fr 1fr;gap:4px">
+            <div style="background:rgba(206,147,216,0.08);border:1px solid rgba(206,147,216,0.2);border-radius:4px;padding:4px 8px;color:var(--pivot-c)">Alice</div>
+            <div style="border:1px solid var(--border);border-radius:4px;padding:4px 8px;text-align:center">50000</div>
+            <div style="border:1px solid var(--border);border-radius:4px;padding:4px 8px;text-align:center">30000</div>
+          </div>
+          <div style="display:grid;grid-template-columns:80px 1fr 1fr;gap:4px">
+            <div style="background:rgba(206,147,216,0.08);border:1px solid rgba(206,147,216,0.2);border-radius:4px;padding:4px 8px;color:var(--pivot-c)">Bob</div>
+            <div style="border:1px solid var(--border);border-radius:4px;padding:4px 8px;text-align:center">NaN</div>
+            <div style="border:1px solid var(--border);border-radius:4px;padding:4px 8px;text-align:center">75000</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+<pre><span class="cm"># ── pivot_table (long → wide) ─────────────────────────────────</span>
+<span class="hl">pivot = df.pivot_table(
+    index=<span class="st">'customer'</span>,     <span class="cm"># what becomes the ROWS</span>
+    columns=<span class="st">'region'</span>,     <span class="cm"># what becomes the COLUMNS</span>
+    values=<span class="st">'revenue'</span>,     <span class="cm"># what fills the cells</span>
+    aggfunc=<span class="st">'sum'</span>,        <span class="cm"># what to do when multiple values exist</span>
+    fill_value=<span class="nm">0</span>           <span class="cm"># replace NaN with 0</span>
+)</span>
+
+<span class="cm"># crosstab — shorthand for count-based pivots</span>
+pd.crosstab(df[<span class="st">'region'</span>], df[<span class="st">'active'</span>], margins=<span class="kw">True</span>)
+
+<span class="cm"># ── melt (wide → long) ───────────────────────────────────────</span>
+<span class="hl2">long_df = wide_df.melt(
+    id_vars=[<span class="st">'customer_id'</span>],   <span class="cm"># columns to keep as-is</span>
+    value_vars=[<span class="st">'jan'</span>,<span class="st">'feb'</span>,<span class="st">'mar'</span>],  <span class="cm"># columns to unpivot</span>
+    var_name=<span class="st">'month'</span>,          <span class="cm"># new column for old headers</span>
+    value_name=<span class="st">'revenue'</span>       <span class="cm"># new column for values</span>
+)</span></pre>
+
+    <div class="senior" style="background:rgba(206,147,216,.04);border-color:rgba(206,147,216,.18)">
+      <div class="s-lbl" style="color:var(--pivot-c)">🏭 Senior DE Answer <span class="badge">say this</span></div>
+      <div class="s-quote">"Wide vs long format is a fundamental data modeling decision. <strong>Databases and pipelines prefer long format</strong> — each row is one observation, schema stays stable when new categories appear. <strong>Reports and dashboards prefer wide format</strong> — easier to scan, Excel-friendly. melt() is essential in ETL when receiving spreadsheet exports with months or dates as column headers — you must normalize to long format before loading to a warehouse. pivot_table() is for generating analytical outputs. The key thing I check: <strong>when new categories are added (new region, new product), does wide format require schema changes?</strong> If yes, that table shouldn't be wide — it's a design smell."</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     09  CHUNKING LARGE DATA
+═══════════════════════════════════════════════════ -->
+<div class="sec-head reveal" id="s9">
+  <div class="sec-num" style="color:var(--chunk-c)">09</div>
+  <div class="sec-info">
+    <div class="sec-title" style="color:var(--chunk-c)">Chunking Large Data</div>
+    <div class="sec-sub">read_csv chunksize · iterchunks · memory-safe ETL · beyond-RAM</div>
+  </div>
+  <div class="sec-line"></div>
+</div>
+
+<div class="card reveal">
+  <div class="card-top" style="background:var(--chunk-c)"></div>
+  <div class="card-in">
+
+    <div class="story" style="border-color:var(--chunk-c)">
+      <div class="s-emoji">🍕</div>
+      <div class="s-text">
+        <strong>Kid story:</strong> You have a <strong>100-slice pizza</strong> but can only hold <strong>5 slices</strong> at a time. If you try to carry all 100 at once — crash! Instead, carry 5 slices to the table, go back, carry 5 more, repeat until done. Chunking is exactly this. The file is the pizza. RAM is your arms. <strong>chunksize=10000</strong> means "give me 10,000 rows at a time." You process and discard each chunk before asking for the next one.
+      </div>
+    </div>
+
+    <div class="chunk-visual">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:14px">100GB file → processed in 50MB chunks</div>
+      <div class="chunk-row-vis">
+        <div class="chunk-lbl">File on disk</div>
+        <div class="chunks" id="chunks-disk">
+          <div class="chunk-block" style="background:rgba(144,202,249,0.1);border-color:rgba(144,202,249,0.3);color:var(--chunk-c)">chunk 1</div>
+          <div class="chunk-block" style="background:rgba(144,202,249,0.1);border-color:rgba(144,202,249,0.3);color:var(--chunk-c)">chunk 2</div>
+          <div class="chunk-block" style="background:rgba(144,202,249,0.1);border-color:rgba(144,202,249,0.3);color:var(--chunk-c)">chunk 3</div>
+          <div class="chunk-block" style="background:rgba(144,202,249,0.1);border-color:rgba(144,202,249,0.3);color:var(--chunk-c)">chunk 4</div>
+          <div class="chunk-block" style="background:rgba(144,202,249,0.1);border-color:rgba(144,202,249,0.3);color:var(--chunk-c)">...</div>
+          <div class="chunk-block" style="background:rgba(144,202,249,0.1);border-color:rgba(144,202,249,0.3);color:var(--chunk-c)">chunk N</div>
+        </div>
+      </div>
+      <div class="chunk-row-vis">
+        <div class="chunk-lbl">In RAM at once</div>
+        <div class="chunks">
+          <div class="chunk-block" style="background:rgba(105,240,174,0.15);border-color:rgba(105,240,174,0.5);color:var(--dup-c);font-weight:700">⚡ 1 chunk only</div>
+        </div>
+      </div>
+      <div class="chunk-row-vis">
+        <div class="chunk-lbl">After process</div>
+        <div class="chunks">
+          <div class="chunk-block" style="background:rgba(255,255,255,0.03);border-color:rgba(255,255,255,0.08);color:var(--muted)">garbage collected</div>
+        </div>
+      </div>
+    </div>
+
+<pre><span class="cm"># ── CHUNKED CSV READING ───────────────────────────────────────</span>
+<span class="hl"><span class="kw">for</span> chunk <span class="kw">in</span> pd.read_csv(<span class="st">'huge_file.csv'</span>, chunksize=<span class="nm">100_000</span>):
+    chunk = chunk.dropna(subset=[<span class="st">'id'</span>])
+    chunk = chunk.astype({<span class="st">'amount'</span>: <span class="st">'float32'</span>})
+    chunk.to_sql(<span class="st">'table'</span>, engine, if_exists=<span class="st">'append'</span>, index=<span class="kw">False</span>)
+    <span class="cm"># chunk goes out of scope → garbage collected → RAM freed</span></span>
+
+<span class="cm"># ── AGGREGATE ACROSS CHUNKS ───────────────────────────────────</span>
+<span class="hl2">total_revenue = <span class="nm">0</span>
+row_count     = <span class="nm">0</span>
+
+<span class="kw">for</span> chunk <span class="kw">in</span> pd.read_csv(<span class="st">'huge.csv'</span>, chunksize=<span class="nm">50_000</span>):
+    total_revenue += chunk[<span class="st">'revenue'</span>].sum()   <span class="cm"># accumulate</span>
+    row_count     += <span class="fn">len</span>(chunk)
+
+<span class="fn">print</span>(<span class="st">f"Total: {total_revenue}, Rows: {row_count}"</span>)</span>
+
+<span class="cm"># ── WITH PROGRESS BAR ─────────────────────────────────────────</span>
+<span class="kw">from</span> tqdm <span class="kw">import</span> tqdm
+chunks = pd.read_csv(<span class="st">'file.csv'</span>, chunksize=<span class="nm">10_000</span>)
+<span class="kw">for</span> chunk <span class="kw">in</span> tqdm(chunks, desc=<span class="st">'Processing'</span>):
+    process(chunk)
+
+<span class="cm"># ── SCHEMA INFERENCE TRICK ───────────────────────────────────</span>
+<span class="cm"># Read a small sample first to determine dtypes and schema</span>
+sample = pd.read_csv(<span class="st">'huge.csv'</span>, nrows=<span class="nm">10000</span>)
+<span class="fn">print</span>(sample.dtypes)  <span class="cm"># inspect before full load</span>
+dtypes = {col: <span class="st">'float32'</span> <span class="kw">for</span> col <span class="kw">in</span> sample.select_dtypes(<span class="st">'float64'</span>).columns}
+<span class="kw">for</span> chunk <span class="kw">in</span> pd.read_csv(<span class="st">'huge.csv'</span>, chunksize=<span class="nm">100_000</span>, dtype=dtypes):
+    process(chunk)  <span class="cm"># already correctly typed, no casting overhead</span></pre>
+
+    <div class="senior" style="background:rgba(144,202,249,.04);border-color:rgba(144,202,249,.18)">
+      <div class="s-lbl" style="color:var(--chunk-c)">🏭 Senior DE Answer <span class="badge">say this</span></div>
+      <div class="s-quote">"Chunking is how you process files larger than RAM with pandas. I use a two-pass pattern for large files: <strong>first pass reads a sample</strong> (nrows=10000) to inspect dtypes and column quality, determine the right chunksize, and pre-compute the dtype dictionary. <strong>Second pass does the actual processing</strong> with optimized dtypes already specified — no post-hoc casting. The chunksize is a memory budget decision: with 8GB RAM available for processing and float32 data averaging 4 bytes per value at 50 columns, a chunksize of 1 million rows uses roughly 200MB — leaving plenty of headroom. When the operation genuinely doesn't fit in a chunking model — like a sort, dedup, or join across the full dataset — that's when I move to <strong>Dask or PySpark</strong>. Pandas chunking is for ETL that can be expressed as embarrassingly parallel per-chunk operations."</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     10  PIPELINE OPTIMIZATION
+═══════════════════════════════════════════════════ -->
+<div class="sec-head reveal" id="s10">
+  <div class="sec-num" style="color:var(--perf-c)">10</div>
+  <div class="sec-info">
+    <div class="sec-title" style="color:var(--perf-c)">Pipeline Optimization</div>
+    <div class="sec-sub">profiling · copy vs view · inplace · query() · eval() · indexing</div>
+  </div>
+  <div class="sec-line"></div>
+</div>
+
+<div class="card reveal">
+  <div class="card-top" style="background:var(--perf-c)"></div>
+  <div class="card-in">
+
+    <div class="story" style="border-color:var(--perf-c)">
+      <div class="s-emoji">🏎️</div>
+      <div class="s-text">
+        <strong>Kid story:</strong> Your data pipeline is a car. You want it faster. You could buy a new car (new hardware) — expensive. Or you could: <strong>remove unnecessary weight</strong> (drop columns early), <strong>take the highway</strong> (use index for lookups instead of scanning every row), <strong>don't stop at every traffic light</strong> (avoid copying data unnecessarily), and <strong>use cruise control</strong> (vectorized operations). <strong>Same car, dramatically faster.</strong>
+      </div>
+    </div>
+
+    <!-- PIPELINE FLOW VISUAL -->
+    <div class="pipe-flow">
+      <div class="pipe-step">
+        <div class="pipe-connector"><div class="pipe-dot" style="border-color:var(--dtype-c)"></div><div class="pipe-line"></div></div>
+        <div class="pipe-content">
+          <h4 style="color:var(--dtype-c)">1. Profile First — Never Optimize Blind</h4>
+          <p>Use <code>%timeit</code>, <code>cProfile</code>, or <code>line_profiler</code>. Identify the actual bottleneck before changing anything. Most slowdowns are in apply(), wrong dtypes, or unnecessary copies.</p>
+        </div>
+      </div>
+      <div class="pipe-step">
+        <div class="pipe-connector"><div class="pipe-dot" style="border-color:var(--dup-c)"></div><div class="pipe-line"></div></div>
+        <div class="pipe-content">
+          <h4 style="color:var(--dup-c)">2. Drop Columns & Filter Rows Early</h4>
+          <p>Select only needed columns at load time. Filter rows as early as possible. Every unnecessary column costs memory and slows every subsequent operation.</p>
+        </div>
+      </div>
+      <div class="pipe-step">
+        <div class="pipe-connector"><div class="pipe-dot" style="border-color:var(--dtype-c)"></div><div class="pipe-line"></div></div>
+        <div class="pipe-content">
+          <h4 style="color:var(--dtype-c)">3. Optimize dtypes Right After Load</h4>
+          <p>Run optimize_dtypes() immediately. 60-80% memory reduction. Smaller data = faster everything downstream.</p>
+        </div>
+      </div>
+      <div class="pipe-step">
+        <div class="pipe-connector"><div class="pipe-dot" style="border-color:var(--apply-c)"></div><div class="pipe-line"></div></div>
+        <div class="pipe-content">
+          <h4 style="color:var(--apply-c)">4. Replace apply() with Vectorized Ops</h4>
+          <p>np.where, pd.cut, .str accessor, .map(dict). If you can't vectorize, at least pass a numpy function to apply instead of a lambda.</p>
+        </div>
+      </div>
+      <div class="pipe-step">
+        <div class="pipe-connector"><div class="pipe-dot" style="border-color:var(--merge-c)"></div><div class="pipe-line"></div></div>
+        <div class="pipe-content">
+          <h4 style="color:var(--merge-c)">5. Set Index for Repeated Lookups</h4>
+          <p>If you're doing many lookups by ID, <code>df.set_index('id')</code> makes each lookup O(1) instead of O(n). Critical for join-like operations.</p>
+        </div>
+      </div>
+      <div class="pipe-step">
+        <div class="pipe-connector"><div class="pipe-dot" style="border-color:var(--pipe-c)"></div></div>
+        <div class="pipe-content">
+          <h4 style="color:var(--pipe-c)">6. Use .pipe() to Chain — No Temp Variables</h4>
+          <p>Method chaining with .pipe() keeps the DataFrame flowing through transformations without creating intermediate copies in memory.</p>
+        </div>
+      </div>
+    </div>
+
+<pre><span class="cm"># ── OPTIMIZATION PATTERNS ─────────────────────────────────────</span>
+
+<span class="cm"># 1. Load only needed columns</span>
+<span class="hl">df = pd.read_csv(<span class="st">'big.csv'</span>, usecols=[<span class="st">'id'</span>,<span class="st">'amount'</span>,<span class="st">'region'</span>], dtype={<span class="st">'amount'</span>:<span class="st">'float32'</span>})</span>
+
+<span class="cm"># 2. query() — faster than boolean indexing for large frames</span>
+<span class="hl">df.query(<span class="st">'revenue > 1000 and region == "North" and active'</span>)
+<span class="cm"># vs slower: df[(df['revenue']>1000) & (df['region']=='North') & df['active']]</span></span>
+
+<span class="cm"># 3. eval() — fast multi-column arithmetic</span>
+<span class="hl2">df.eval(<span class="st">'total = base_price * (1 + tax_rate) * quantity'</span>, inplace=<span class="kw">True</span>)
+<span class="cm"># faster than: df['total'] = df['base_price'] * (1+df['tax_rate']) * df['quantity']</span></span>
+
+<span class="cm"># 4. Avoid copies with SettingWithCopyWarning fix</span>
+<span class="hle">filtered = df[df[<span class="st">'active'</span>]]
+filtered[<span class="st">'new_col'</span>] = <span class="nm">1</span>   <span class="cm"># ← SettingWithCopyWarning! Modifying a copy?</span></span>
+<span class="hl">filtered = df[df[<span class="st">'active'</span>]].copy()  <span class="cm"># explicit copy = no warning, predictable</span>
+filtered[<span class="st">'new_col'</span>] = <span class="nm">1</span>              <span class="cm"># safe!</span></span>
+
+<span class="cm"># 5. Index for fast lookups</span>
+<span class="hl2">df = df.set_index(<span class="st">'customer_id'</span>)   <span class="cm"># O(1) lookup</span>
+df.loc[<span class="nm">12345</span>]                       <span class="cm"># instant vs scanning all rows</span>
+df.loc[[<span class="nm">1001</span>,<span class="nm">2002</span>,<span class="nm">3003'</span>]]           <span class="cm"># batch lookup</span></span>
+
+<span class="cm"># 6. Parallel processing with swifter or pandarallel</span>
+<span class="kw">import</span> swifter
+df[<span class="st">'result'</span>] = df[<span class="st">'col'</span>].swifter.apply(complex_fn)  <span class="cm"># auto-parallelizes</span></pre>
+
+    <div class="senior" style="background:rgba(165,214,167,.04);border-color:rgba(165,214,167,.18)">
+      <div class="s-lbl" style="color:var(--perf-c)">🏭 Senior DE Answer <span class="badge">say this</span></div>
+      <div class="s-quote">"My pandas optimization checklist in order: <strong>(1) Profile first</strong> — identify the real bottleneck with %timeit, don't guess. <strong>(2) dtype optimization</strong> — biggest bang for least work, 60-80% memory reduction. <strong>(3) Push filtering and column selection to load time</strong> — usecols and dtype in read_csv. <strong>(4) Replace apply() with vectorized alternatives</strong>. <strong>(5) query() and eval() for complex filters and arithmetic</strong> — they use numexpr under the hood and avoid creating intermediate boolean arrays. <strong>(6) Set index if you're doing repeated label lookups</strong> — hash table vs linear scan. Beyond these, if pandas is still too slow, the honest answer is to move the operation to the warehouse layer with SQL — databases are optimized for set operations at scale in a way pandas fundamentally cannot be."</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     11  DF.PIPE()
+═══════════════════════════════════════════════════ -->
+<div class="sec-head reveal" id="s11">
+  <div class="sec-num" style="color:var(--pipe-c)">11</div>
+  <div class="sec-info">
+    <div class="sec-title" style="color:var(--pipe-c)">df.pipe() — Pipeline Pattern</div>
+    <div class="sec-sub">method chaining · functional ETL · readable transformations</div>
+  </div>
+  <div class="sec-line"></div>
+</div>
+
+<div class="card reveal">
+  <div class="card-top" style="background:var(--pipe-c)"></div>
+  <div class="card-in">
+
+    <div class="story" style="border-color:var(--pipe-c)">
+      <div class="s-emoji">🔗</div>
+      <div class="s-text">
+        <strong>Kid story:</strong> Water flows through <strong>pipe 1 → pipe 2 → pipe 3</strong>, each pipe doing something — filtering, heating, softening. At the end, clean hot soft water comes out. The water never leaves the pipe system into a temporary bucket between steps. <strong>df.pipe()</strong> is the same — your DataFrame flows from function to function without needing temporary variables at each step. The code reads <strong>top to bottom like a recipe</strong>.
+      </div>
+    </div>
+
+<pre><span class="cm"># ── WITHOUT PIPE: hard to read, temp variables ───────────────</span>
+<span class="hle">df1 = load_data(<span class="st">'sales.csv'</span>)
+df2 = optimize_dtypes(df1)
+df3 = clean_nulls(df2)
+df4 = normalize_columns(df3)
+df5 = add_derived_features(df4)
+df6 = filter_valid_records(df5)
+result = df6</span>
+
+<span class="cm"># ── WITH PIPE: flows like a recipe ───────────────────────────</span>
+<span class="hl">result = (
+    pd.read_csv(<span class="st">'sales.csv'</span>)
+    .pipe(optimize_dtypes)
+    .pipe(clean_nulls, critical_cols=[<span class="st">'id'</span>, <span class="st">'amount'</span>])
+    .pipe(normalize_columns)
+    .pipe(add_derived_features, tax_rate=<span class="nm">0.18</span>)
+    .pipe(filter_valid_records)
+    .pipe(validate_schema, expected_cols=SCHEMA)
+)</span>
+
+<span class="cm"># ── DEFINE REUSABLE PIPE FUNCTIONS ───────────────────────────</span>
+<span class="hl2"><span class="kw">def</span> <span class="fn">clean_nulls</span>(df, critical_cols=<span class="kw">None</span>):
+    <span class="st">"""Drop rows with nulls in critical columns, fill rest."""</span>
+    <span class="kw">if</span> critical_cols:
+        df = df.dropna(subset=critical_cols)
+    df = df.fillna({
+        <span class="st">'amount'</span>: df[<span class="st">'amount'</span>].median(),
+        <span class="st">'region'</span>: <span class="st">'Unknown'</span>
+    })
+    <span class="kw">return</span> df
+
+<span class="kw">def</span> <span class="fn">validate_schema</span>(df, expected_cols):
+    <span class="st">"""Pipeline data quality gate."""</span>
+    missing = <span class="fn">set</span>(expected_cols) - <span class="fn">set</span>(df.columns)
+    <span class="kw">assert</span> <span class="kw">not</span> missing, <span class="st">f"Missing columns: {missing}"</span>
+    <span class="kw">assert</span> df[<span class="st">'id'</span>].is_unique, <span class="st">"Duplicate IDs found!"</span>
+    <span class="kw">assert</span> df[<span class="st">'amount'</span>].notnull().all(), <span class="st">"Null amounts found!"</span>
+    <span class="kw">return</span> df</span>
+
+<span class="cm"># ── INLINE DEBUG WITH PIPE ────────────────────────────────────</span>
+<span class="kw">def</span> <span class="fn">log_shape</span>(df, step=<span class="st">''</span>):
+    <span class="fn">print</span>(<span class="st">f"[{step}] {df.shape[0]:,} rows × {df.shape[1]} cols"</span>)
+    <span class="kw">return</span> df
+
+result = (
+    pd.read_csv(<span class="st">'sales.csv'</span>)
+    .pipe(log_shape, <span class="st">'after load'</span>)
+    .pipe(clean_nulls)
+    .pipe(log_shape, <span class="st">'after clean'</span>)
+    .pipe(filter_valid_records)
+    .pipe(log_shape, <span class="st">'after filter'</span>)
+)</pre>
+
+    <div class="senior" style="background:rgba(244,143,177,.04);border-color:rgba(244,143,177,.18)">
+      <div class="s-lbl" style="color:var(--pipe-c)">🏭 Senior DE Answer <span class="badge">say this</span></div>
+      <div class="s-quote">"df.pipe() is how I write <strong>production-grade pandas ETL</strong> that other engineers can read and maintain. Each function in the pipeline does ONE thing, takes a DataFrame in, returns a DataFrame out — the Unix philosophy applied to data transformation. This pattern has three major benefits: <strong>testability</strong> — each pipe function can be unit tested in isolation with a small test DataFrame; <strong>debuggability</strong> — I inject <code>.pipe(log_shape, 'step_name')</code> between any two steps to see exactly where data changes; and <strong>readability</strong> — the pipeline reads top-to-bottom like a recipe, not inside-out like nested function calls. When I onboard a new team member, they can follow the pipe chain without understanding the entire codebase. This pattern directly mirrors how dbt models chain transformations, and how Spark's transformation DAG is constructed."</div>
+    </div>
+  </div>
+</div>
+
+<!-- FINAL CHEATSHEET -->
+<div class="sec-head reveal" style="margin-top:60px">
+  <div class="sec-num" style="opacity:.08">⚡</div>
+  <div class="sec-info">
+    <div class="sec-title" style="background:linear-gradient(90deg,var(--loc-c),var(--dup-c),var(--merge-c),var(--pipe-c));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Quick Reference Cheatsheet</div>
+    <div class="sec-sub">everything · at a glance</div>
+  </div>
+  <div class="sec-line"></div>
+</div>
+
+<div class="card reveal">
+  <div class="card-top" style="background:linear-gradient(90deg,var(--loc-c),var(--iloc-c),var(--dup-c),var(--merge-c),var(--group-c),var(--apply-c),var(--dtype-c),var(--null-c),var(--pivot-c),var(--chunk-c),var(--perf-c),var(--pipe-c))"></div>
+  <div class="card-in">
+    <table class="tbl">
+      <thead>
+        <tr><th>Concept</th><th>Kid Analogy</th><th>Key Method</th><th>Senior DE Use</th><th>Watch Out</th></tr>
+      </thead>
+      <tbody>
+        <tr><td style="color:var(--loc-c)">loc[]</td><td>Order dish by NAME</td><td class="mono">df.loc['r1','col']</td><td>Conditional filter + col select</td><td>Inclusive slice end</td></tr>
+        <tr><td style="color:var(--iloc-c)">iloc[]</td><td>Order by POSITION #</td><td class="mono">df.iloc[-1, 0:3]</td><td>Programmatic/positional access</td><td>Exclusive slice end</td></tr>
+        <tr><td style="color:var(--dup-c)">drop_duplicates</td><td>One Bob per party</td><td class="mono">keep='last'</td><td>CDC dedup, UPSERT pattern</td><td>Legitimate repeats → agg!</td></tr>
+        <tr><td style="color:var(--merge-c)">merge()</td><td>Puzzle pieces</td><td class="mono">how='left'</td><td>validate='m:1' to prevent explosion</td><td>Silent row explosion!</td></tr>
+        <tr><td style="color:var(--group-c)">groupby()</td><td>Sort student papers</td><td class="mono">agg(col=('col','fn'))</td><td>Named agg, transform for windows</td><td>agg vs transform</td></tr>
+        <tr><td style="color:var(--apply-c)">vectorize</td><td>Paint machine not brush</td><td class="mono">np.where, .str, .map</td><td>100-600x faster than apply(lambda)</td><td>apply() is a loop!</td></tr>
+        <tr><td style="color:var(--dtype-c)">dtypes</td><td>Right box size</td><td class="mono">astype, category</td><td>60-80% memory reduction routine</td><td>float64 default wastes 2x</td></tr>
+        <tr><td style="color:var(--null-c)">null handling</td><td>Blank exam cells</td><td class="mono">fillna, dropna</td><td>Assert gates, group-level fill</td><td>dropna silently biases data</td></tr>
+        <tr><td style="color:var(--pivot-c)">pivot / melt</td><td>Receipt ↔ matrix</td><td class="mono">pivot_table, melt</td><td>Normalize wide spreadsheet exports</td><td>Wide schema breaks on new category</td></tr>
+        <tr><td style="color:var(--chunk-c)">chunking</td><td>Pizza 5 slices at a time</td><td class="mono">chunksize=100_000</td><td>2-pass: sample then process</td><td>Can't sort/dedup across chunks</td></tr>
+        <tr><td style="color:var(--perf-c)">optimization</td><td>Highway not side roads</td><td class="mono">query(), eval(), set_index</td><td>Profile first! Never optimize blind</td><td>Premature optimization wastes time</td></tr>
+        <tr><td style="color:var(--pipe-c)">df.pipe()</td><td>Water through pipes</td><td class="mono">.pipe(fn, args)</td><td>Testable, debuggable ETL chains</td><td>Each fn must return df</td></tr>
+      </tbody>
+    </table>
+
+    <div style="margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div style="background:#04040c;border:1px solid rgba(105,240,174,.15);border-radius:12px;padding:16px 18px">
+        <div style="font-size:.68rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--dup-c);margin-bottom:10px">🏆 The Golden Rules</div>
+        <div style="font-size:.82rem;color:#a0a2c0;line-height:1.8">
+          1. Filter and select columns <strong style="color:white">at load time</strong><br>
+          2. Optimize dtypes <strong style="color:white">before transforming</strong><br>
+          3. <strong style="color:white">Vectorize</strong>, don't apply(lambda)<br>
+          4. <strong style="color:white">Assert</strong> data quality at pipeline gates<br>
+          5. <strong style="color:white">Profile</strong> before optimizing
+        </div>
+      </div>
+      <div style="background:#04040c;border:1px solid rgba(244,143,177,.15);border-radius:12px;padding:16px 18px">
+        <div style="font-size:.68rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--pipe-c);margin-bottom:10px">🎯 Interview One-Liners</div>
+        <div style="font-size:.82rem;color:#a0a2c0;line-height:1.8">
+          loc = labels, iloc = positions<br>
+          apply() = Python loop = slow<br>
+          transform = window function equivalent<br>
+          category dtype = 10x memory win<br>
+          pipe() = testable ETL pattern
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end .wrap -->
+
+<script>
+// ── NAV DOTS ──────────────────────────────────────────────────
+const sections = ['s1','s2','s3','s4','s5','s6','s7','s8','s9','s10','s11'];
+const colors   = ['#00e5ff','#69f0ae','#ea80fc','#ffab40','#80cbc4','#ef9a9a','#fff176','#ce93d8','#90caf9','#a5d6a7','#f48fb1'];
+const navDots  = document.getElementById('navDots');
+sections.forEach((id,i) => {
+  const b = document.createElement('button');
+  b.className = 'nav-dot';
+  b.title = id;
+  b.onclick = () => document.getElementById(id).scrollIntoView({behavior:'smooth'});
+  navDots.appendChild(b);
+});
+window.addEventListener('scroll', () => {
+  const sy = window.scrollY + window.innerHeight*.4;
+  sections.forEach((id,i) => {
+    const el = document.getElementById(id);
+    if(!el) return;
+    const dot = navDots.children[i];
+    if(el.offsetTop <= sy && el.offsetTop+700 > sy){ dot.style.background=colors[i]; dot.classList.add('active'); }
+    else { dot.style.background=''; dot.classList.remove('active'); }
+  });
+});
+
+// ── SCROLL REVEAL ─────────────────────────────────────────────
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('vis'); io.unobserve(e.target); } });
+}, { threshold:.06 });
+document.querySelectorAll('.reveal, .sec-head, .card').forEach(el => io.observe(el));
+
+// ── PERF BARS ─────────────────────────────────────────────────
+const perfObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if(e.isIntersecting){
+      setTimeout(()=>{ document.getElementById('pb1').style.width='92%'; },100);
+      setTimeout(()=>{ document.getElementById('pb2').style.width='25%'; },200);
+      setTimeout(()=>{ document.getElementById('pb3').style.width='5%'; },300);
+      setTimeout(()=>{ document.getElementById('pb4').style.width='2%'; },400);
+      perfObs.unobserve(e.target);
+    }
+  });
+},{threshold:.3});
+const pb = document.getElementById('pb1');
+if(pb) perfObs.observe(pb.closest('.perf-bars'));
+
+// ── DF GRID ───────────────────────────────────────────────────
+const dfData = {
+  idx:  ['',     'r0',   'r1',   'r2',   'r3'],
+  pos:  ['pos',  '[0]',  '[1]',  '[2]',  '[3]'],
+  cols: ['customer','region','revenue','active'],
+  rows: [
+    ['Alice',   'North', '50000', 'True'],
+    ['Bob',     'South', '75000', 'True'],
+    ['Charlie', 'North', '30000', 'False'],
+    ['Dave',    'West',  '90000', 'True'],
+  ]
+};
+
+function buildGrid(){
+  const g = document.getElementById('df-grid');
+  if(!g) return;
+  g.innerHTML = '';
+  // header row: corner + pos headers
+  const cornerA = document.createElement('div');
+  cornerA.className='df-cell corner'; cornerA.textContent='idx/col'; g.appendChild(cornerA);
+  dfData.cols.forEach(c => {
+    const h=document.createElement('div'); h.className='df-cell header-row'; h.textContent=c; h.id='gh-'+c; g.appendChild(h);
+  });
+  // data rows
+  dfData.rows.forEach((row,ri) => {
+    const idx=document.createElement('div');
+    idx.className='df-cell header-col';
+    idx.innerHTML=`<span style="color:var(--loc-c)">${dfData.idx[ri+1]}</span><br><span style="color:var(--iloc-c);font-size:.6rem">${dfData.pos[ri+1]}</span>`;
+    idx.id='gh-r'+ri; g.appendChild(idx);
+    row.forEach((val,ci) => {
+      const c=document.createElement('div'); c.className='df-cell'; c.textContent=val;
+      c.id=`gc-${ri}-${ci}`; g.appendChild(c);
+    });
+  });
+}
+buildGrid();
+
+function clearGrid(){
+  document.querySelectorAll('.df-cell').forEach(c=>{
+    c.classList.remove('highlight-loc','highlight-iloc','highlight-row','highlight-col');
+  });
+  document.getElementById('grid-explain').textContent='';
+}
+
+function showLoc(type, key){
+  clearGrid();
+  const ex = document.getElementById('grid-explain');
+  if(type==='row'){
+    const ri = key==='r0'?0:key==='r1'?1:key==='r2'?2:3;
+    document.getElementById('gh-r'+ri).classList.add('highlight-loc');
+    for(let ci=0;ci<4;ci++) document.getElementById(`gc-${ri}-${ci}`).classList.add('highlight-loc');
+    ex.textContent = `df.loc['${key}'] → entire row with label "${key}"`;
+  }
+  if(type==='col'){
+    document.getElementById('gh-'+key).classList.add('highlight-loc');
+    for(let ri=0;ri<4;ri++) document.getElementById(`gc-${ri}-${dfData.cols.indexOf(key)}`).classList.add('highlight-loc');
+    ex.textContent = `df.loc[:, '${key}'] → entire column by name`;
+  }
+  if(type==='cell'){
+    const [r,c]=key.split(',');
+    const ri=parseInt(r.replace('r',''));
+    const ci=dfData.cols.indexOf(c);
+    document.getElementById(`gc-${ri}-${ci}`).classList.add('highlight-loc');
+    ex.textContent = `df.loc['${r}','${c}'] → single cell: "${dfData.rows[ri][ci]}"`;
+  }
+  if(type==='filter'){
+    [1,3].forEach(ri=>{
+      document.getElementById('gh-r'+ri).classList.add('highlight-loc');
+      for(let ci=0;ci<4;ci++) document.getElementById(`gc-${ri}-${ci}`).classList.add('highlight-loc');
+    });
+    ex.textContent = `df.loc[df['revenue']>60000] → rows where revenue > 60,000`;
+  }
+}
+
+function showIloc(type, key){
+  clearGrid();
+  const ex = document.getElementById('grid-explain');
+  if(type==='row'){
+    const ri = key===-1?3:key;
+    document.getElementById('gh-r'+ri).classList.add('highlight-iloc');
+    for(let ci=0;ci<4;ci++) document.getElementById(`gc-${ri}-${ci}`).classList.add('highlight-iloc');
+    ex.textContent = `df.iloc[${key}] → row at position ${key} (label: "${dfData.idx[ri+1]}")`;
+  }
+  if(type==='col'){
+    const ci=key;
+    document.getElementById('gh-'+dfData.cols[ci]).classList.add('highlight-iloc');
+    for(let ri=0;ri<4;ri++) document.getElementById(`gc-${ri}-${ci}`).classList.add('highlight-iloc');
+    ex.textContent = `df.iloc[:,${key}] → column at position ${key} ("${dfData.cols[ci]}")`;
+  }
+  if(type==='slice'){
+    [1,2].forEach(ri=>{
+      document.getElementById('gh-r'+ri).classList.add('highlight-iloc');
+      for(let ci=0;ci<4;ci++) document.getElementById(`gc-${ri}-${ci}`).classList.add('highlight-iloc');
+    });
+    ex.textContent = `df.iloc[1:3] → rows at positions 1,2 — position 3 NOT included! (exclusive end)`;
+  }
+}
+
+function resetGrid(){ clearGrid(); }
+
+// ── DEDUP ─────────────────────────────────────────────────────
+const dedupData = [
+  {txn:'TXN_001', cust:'Alice',   amount:500,  date:'2024-01-01', dup:true},
+  {txn:'TXN_001', cust:'Alice',   amount:500,  date:'2024-01-01', dup:true},
+  {txn:'TXN_002', cust:'Bob',     amount:300,  date:'2024-01-02', dup:false},
+  {txn:'TXN_003', cust:'Charlie', amount:700,  date:'2024-01-03', dup:true},
+  {txn:'TXN_003', cust:'Charlie', amount:900,  date:'2024-01-04', dup:true},
+  {txn:'TXN_004', cust:'Dave',    amount:200,  date:'2024-01-05', dup:false},
+];
+
+function buildDedup(){
+  const t = document.getElementById('dedup-table');
+  if(!t) return;
+  t.innerHTML='';
+  // header
+  const hr=document.createElement('div'); hr.className='dup-row header';
+  ['txn_id','customer','amount','date','status'].forEach(h=>{
+    const c=document.createElement('div'); c.className='dup-cell'; c.textContent=h; hr.appendChild(c);
+  });
+  t.appendChild(hr);
+  dedupData.forEach((row,i)=>{
+    const dr=document.createElement('div');
+    dr.className='dup-row'+(row.dup?' is-dup':'');
+    dr.id='dr-'+i;
+    [row.txn, row.cust, '$'+row.amount, row.date, row.dup?'DUPLICATE':'unique'].forEach((v,j)=>{
+      const c=document.createElement('div'); c.className='dup-cell'; c.textContent=v; dr.appendChild(c);
+    });
+    t.appendChild(dr);
+  });
+}
+buildDedup();
+
+function runDedup(mode){
+  buildDedup();
+  const ex=document.getElementById('dedup-explain');
+  // determine which rows survive
+  let survivors=[];
+  if(mode==='first')  survivors=[0,2,3,5];
+  if(mode==='last')   survivors=[1,2,4,5];
+  if(mode==='none')   survivors=[2,5];
+  const descriptions = {first:"keep='first' → keeps row 0 (Mon TXN_001). Row 1 removed.", last:"keep='last' → keeps row 1 (latest TXN_001). Row 0 removed.", none:"keep=False → ALL copies of TXN_001 and TXN_003 removed — only truly unique rows survive."};
+  ex.textContent=descriptions[mode]||'';
+  setTimeout(()=>{
+    dedupData.forEach((_,i)=>{
+      const el=document.getElementById('dr-'+i);
+      if(!el) return;
+      if(survivors.includes(i)){ el.classList.remove('is-dup'); el.classList.add('kept'); }
+      else { el.classList.add('removed'); }
+    });
+  },300);
+}
+
+function resetDedup(){ buildDedup(); document.getElementById('dedup-explain').textContent=''; }
+
+// ── JOIN ──────────────────────────────────────────────────────
+const joinResults = {
+  inner: 'id:1 Alice $500<br>id:2 Bob $300<br>id:5 Eve $150<br><span style="color:var(--muted);font-size:.65rem">→ only IDs in BOTH tables (1,2,5). id:3 and id:4 missing from result.</span>',
+  left:  'id:1 Alice $500<br>id:2 Bob $300<br>id:3 Charlie NULL<br>id:5 Eve $150<br><span style="color:var(--muted);font-size:.65rem">→ ALL from A. Charlie has no payment → NULL. id:4 exists only in B, excluded.</span>',
+  right: 'id:1 Alice $500<br>id:2 Bob $300<br>id:4 NULL $700<br>id:5 Eve $150<br><span style="color:var(--muted);font-size:.65rem">→ ALL from B. id:4 has no customer info → NULL. id:3 (Charlie) excluded.</span>',
+  outer: 'id:1 Alice $500<br>id:2 Bob $300<br>id:3 Charlie NULL<br>id:4 NULL $700<br>id:5 Eve $150<br><span style="color:var(--muted);font-size:.65rem">→ EVERYONE from both tables. NULLs where data is missing on either side.</span>',
+};
+
+function setJoin(type){
+  document.querySelectorAll('.join-type-badge').forEach(b=>b.classList.remove('active'));
+  document.getElementById('jt-'+type).classList.add('active');
+  document.getElementById('join-result-display').innerHTML=joinResults[type];
+}
+setJoin('inner');
+
+// smooth scroll pills
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{ e.preventDefault(); const t=document.querySelector(a.getAttribute('href')); if(t)t.scrollIntoView({behavior:'smooth',block:'start'}); });
+});
+</script>
+</body>
+</html>
